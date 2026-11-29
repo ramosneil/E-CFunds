@@ -386,3 +386,4 @@ Newest last. Each session adds one entry at the end: what was done, decisions, w
   `chat` assistant prompt says "savings" (chat v12). Column names (`saved_with_sas`) unchanged.
 - **2026-11-30 landing page steps play by themselves** (Neil): removed the Pause/Play button on "One semester at a club";
   the steps advance every 5 s, a picked step restarts the timer, keyboard focus holds it, reduce-motion stays still.
+- **2026-11-30 Approvals: "Recently decided" → "Recent transactions"** (Neil; empty text "No transactions yet.").

@@ -61,9 +61,9 @@ function RequestQueue() {
         }) : !liqs.length && <Card><Empty icon={<Inbox className="size-6" />} title="Nothing to approve">Remittances, resolution requests and liquidations from treasurers show up here.</Empty></Card>}
       </div>
       <Card>
-        <h2 className="font-display text-[17px] font-bold mb-1">Recently decided</h2>
+        <h2 className="font-display text-[17px] font-bold mb-1">Recent transactions</h2>
         {done.length ? <div className="divide-y divide-line">{done.map((r) => <div key={r.id} data-focus={`req-${r.id}`}><RequestRow r={r} entityName={byId.get(r.entity_id)?.short_name} /></div>)}</div>
-          : <p className="text-muted text-[14px] py-4">No decisions yet.</p>}
+          : <p className="text-muted text-[14px] py-4">No transactions yet.</p>}
       </Card>
     </div>
   );
