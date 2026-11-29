@@ -208,3 +208,11 @@ The Docker files and the GitHub workflow that published the image are gone from 
 3. **GitHub secret** → github.com/ramosneil/E-CFunds → Settings → Secrets and variables → Actions → **DOCKERHUB_TOKEN**
    → Remove.
 Nothing in the live site or the app depends on these, so the order doesn't matter.
+
+## Phone check — student sign-up with club + COR (2026-11-29)
+- [ ] Sign up as a test **student** (a Student ID that is on the list and in a club's member list this semester), pick
+  that club, upload a real COR photo → should be approved automatically. Then try one with a wrong club → pending,
+  shows in that club treasurer's Members → **Sign-ups** and in SAS Approvals → Accounts (View COR works).
+- [ ] As a club treasurer: turn **Approve matching students automatically** off and on.
+- [ ] If Chrome on the PC still shows the old app: close every E-CFunds tab and open it again.
+- Test accounts are real profiles: reject or disable them afterwards.

@@ -11,7 +11,7 @@ and clubs' dues, remittances, releases and expenses. Rebuild of an old PHP/MySQL
   Local copy on Neil's PC: `C:\xampp\htdocs\E-CFunds`. Dev: `cd frontend` → `npm run dev` → http://localhost:3000.
 - **Layout (2026-11-20):** `frontend/` = app (`src/`, `public/`, `android/`, scripts; `src/…` below = `frontend/src/…`) ·
   `backend/` = `supabase/` (migrations, functions, tests) + scripts. One root `.env`. (Docker removed 2026-11-26.)
-- Supabase: project `e-cfunds` (ref `nvmlawpojydnouzqilaf`, Singapore, Free plan). Edge Functions `chat`,
+- Supabase: project `e-cfunds` (ref `nvmlawpojydnouzqilaf`, Singapore, Free plan). Edge Functions `chat`, `cor-check`,
   `student-login`, `push`. Keep-alive: `.github/workflows/keep-alive.yml` every 3 days.
 - Android app: Capacitor 8 (`frontend/android/`, app id `ph.edu.omsc.ecfunds` — permanent). Built + signed on GitHub
   (`.github/workflows/android.yml`); site serves it: `e-cfunds-app.vercel.app/E-CFunds.apk` (fetch-apk.mjs; GitHub ~20 KB/s in PH).
@@ -22,7 +22,7 @@ and clubs' dues, remittances, releases and expenses. Rebuild of an old PHP/MySQL
 
 ## Status (updated 2026-11-26)
 - **Launched, in real use** (Neil = SAS admin, real treasurers + students; test data wiped before launch).
-- Database: **51 migrations** live (last `20261126180000_insights_liquidation_sent`). pg_cron on (2 jobs). Full system check
+- Database: **52 migrations** live (last `20261129143004_student_cor_club`). pg_cron on (2 jobs). Full system check
   2026-11-17: `docs/audit-2026-11-17.md` (all 7 lapses fixed; only SAS edits students; lists page past 1,000 rows).
 - **2026-11-25 live + confirmed on Neil's phone:** Insights dashboards (+ Present), Students/Members course → section
   boxes (A–E), Hide + clear on Home/Activity log, landing page first when signed out, OMSU seal on every PDF, APK from
@@ -68,7 +68,7 @@ and clubs' dues, remittances, releases and expenses. Rebuild of an old PHP/MySQL
   purpose, category, amount). Never: other students' names, receipts, the "receipt checked by SAS" mark (staff only),
   remit/release lines, the ledger. Rule + categories: `docs/business-rules.md` "Transparency".
 - Signed out → landing page first on every device, web AND app (`/`, `pages/auth/Welcome.tsx`; app hides the APK section).
-  Sign in ⇄ Create account toggle. Self-register → "Tell SAS who you are" (`Pending.tsx`, `set_my_request`): Student ID
+  Sign in ⇄ Create account toggle. Students also pick their club + upload their COR → `cor-check` (Gemini reads it) → auto-approved when COR, SAS list and club list match (club switch `auto_approve`, default on), else the club treasurer (Members → Sign-ups) or SAS approves (migration 52). Self-register → "Tell SAS who you are" (`Pending.tsx`, `set_my_request`): Student ID
   (treasurers: must be on the list), Course, Year, Section — required for both; treasurers can't pick an org that already
   has an approved treasurer (`entities_with_treasurer`). Approvals: "They wrote" vs "List says"; year/section mismatch →
   "Change the list" button; course mismatch → fix on Students page (moves memberships). Email/password, Google, or

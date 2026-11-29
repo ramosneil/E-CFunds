@@ -388,3 +388,16 @@ None. Both §10 questions were answered in session 3 and moved to §8.
 - **Course** (migration 50): the sign-up form also asks for the course (from the courses list: BSIT, BEED, BSBA OM,
   BSBA FM). Approvals shows it in "They wrote"; a different course on the student list is flagged, and SAS changes it
   on the Students page (not from Approvals, because changing course also moves the student's org memberships).
+
+## Student sign-up with club + COR (Neil, 2026-11-29; migration 52)
+- Every student picks **one club** (required) and uploads their **COR** (photo or PDF) when signing up. Treasurer
+  sign-up is unchanged (no club/COR).
+- Google Gemini only **reads** the COR (name, Student ID, school year, semester); E-CFunds decides.
+- **Approved automatically** when: the COR's Student ID = the typed one and is on SAS's student list (and has no other
+  account), the COR name matches the list's name, the COR is for the current school year and semester, the student is
+  on the club's member list this semester, and the club's **"Approve matching students automatically"** switch is on
+  (default on; each club treasurer can turn it off under Members → Sign-ups).
+- Anything else → pending. The **club treasurer** (only for their own club; only IDs on the student list) or **SAS**
+  (anyone, as before) approves or rejects; rejecting needs a reason.
+- Who sees a COR: the student, SAS, and the treasurer of the club the student picked. A student never sees another
+  student's name from the list.

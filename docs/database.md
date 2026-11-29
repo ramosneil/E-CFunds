@@ -236,3 +236,25 @@ prevents two approvals racing past a limit.
 ## Insights: sent liquidations (migration 51 `insights_liquidation_sent`, 2026-11-26)
 - `private.finance_json`: an activity whose liquidation was sent (`liquidation_status = 'submitted'`) now has state
   `liquidation_sent` ("Liquidation sent" on Insights); migration 47 had tested for 'pending'. Only that test changed.
+
+## Student sign-up: club + COR (migration 52 `student_cor_club`, 2026-11-29)
+- `entities.auto_approve` (clubs; default true). `profiles.requested_club_id`, `cor_path`, `cor_status`
+  (checking / matched / not_matched / unreadable), `cor_read` (what Gemini read), `cor_result` (checks, without the
+  list's name), `cor_checked_at`, `cor_attempts` (max 3 per uploaded file).
+- Private bucket `cor` (5 MB; jpg/png/webp/heic/pdf), path `<user id>/<file>`. Upload: own folder. Read
+  (`private.can_read_cor`): the student, SAS, and the treasurer of the club the student picked.
+- `set_my_request(…, p_club_id, p_cor_path)`: students must pick an active club and give a COR in their own folder.
+- Edge Function `cor-check` (verify_jwt on): `cor_begin` (service_role; counts the try, returns the path) → Gemini reads
+  {is_cor, full_name, student_no, school_year, semester} as JSON → `cor_result` (service_role) compares in SQL
+  (`private.signup_checks`): COR ID = typed ID, on the student list and not linked to another account, names match
+  (`private.names_match`: word order, commas, case, initials, accents ignored; ≥ 2 shared words), current school year +
+  semester, on the club's member list this semester. All true + club auto_approve → approved as student
+  (reviewed_by null, remarks "Approved automatically…"). Otherwise pending; the club treasurer and SAS are notified.
+- `club_signups()` / `club_review_signup(profile, approve, remarks)` (club treasurer of the picked club; approve needs
+  the ID on the student list and free; reject needs a reason) · `set_auto_approve(entity, on)` (that club's treasurer or
+  SAS) · `signup_checks_for(profile)` (SAS). `review_account` unchanged (SAS can still decide anyone).
+- Notifications: SAS hears about students only after the check (treasurer requests as before); the decision notice
+  says who decided (automatic / club treasurer / SAS).
+- Rehearsed (22 checks, rolled back): auto-approve; wrong name, old school year, unreadable → pending; auto off →
+  matched but pending; treasurer reject needs a reason, approve works; other club's treasurer can't see/approve/read
+  the COR; a student can't list sign-ups or read another's COR; missing/other person's COR refused. No new advisor findings.
