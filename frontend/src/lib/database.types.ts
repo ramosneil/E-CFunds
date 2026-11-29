@@ -78,6 +78,7 @@ export type Database = {
         Row: {
           category: E['entity_category']; created_at: string; dues_amount: number; dues_period: E['dues_period'];
           id: number; is_active: boolean; is_school_wide: boolean; logo_path: string | null; name: string; short_name: string;
+          auto_approve: boolean;   // migration 52: clubs approve matching student sign-ups automatically
         };
         Insert: {
           category: E['entity_category']; dues_amount?: number; dues_period?: E['dues_period']; is_active?: boolean;
@@ -150,6 +151,9 @@ export type Database = {
           requested_year_level: number | null; requested_section: string | null; requested_course: string | null;   // migrations 49–50
           review_remarks: string | null; reviewed_at: string | null; reviewed_by: string | null; role: E['app_role'] | null;
           status: E['account_status']; student_id: number | null; terms_accepted_at: string | null;
+          // migration 52: student sign-up club + COR check
+          requested_club_id: number | null; cor_path: string | null; cor_status: CorStatus | null; cor_read: CorRead | null;
+          cor_result: SignupChecks | null; cor_checked_at: string | null; cor_attempts: number;
         };
         Insert: never; Update: never; Relationships: [];
       };
@@ -274,9 +278,15 @@ export type Database = {
       student_login_lookup: { Args: { p_student_no: string }; Returns: { email: string | null; locked_until: string | null }[] };
       student_login_record: { Args: { p_student_no: string; p_ok: boolean }; Returns: undefined };
       set_my_request: {
-        Args: { p_role: E['app_role']; p_entity_id?: number; p_student_no?: string; p_full_name?: string; p_year_level?: number; p_section?: string; p_course?: string };
+        Args: { p_role: E['app_role']; p_entity_id?: number; p_student_no?: string; p_full_name?: string; p_year_level?: number; p_section?: string; p_course?: string;
+          p_club_id?: number; p_cor_path?: string };
         Returns: undefined;
       };
+      /** Migration 52: club treasurer's waiting student sign-ups, with the COR checks. */
+      club_signups: { Args: Record<string, never>; Returns: ClubSignup[] };
+      club_review_signup: { Args: { p_profile: string; p_approve: boolean; p_remarks?: string }; Returns: undefined };
+      set_auto_approve: { Args: { p_entity_id: number; p_on: boolean }; Returns: undefined };
+      signup_checks_for: { Args: { p_profile: string }; Returns: SignupChecks | null };
       /** Migration 48: ids of orgs/clubs that already have an approved treasurer (sign-up list hides them). */
       entities_with_treasurer: { Args: Record<string, never>; Returns: number[] };
       set_entity_dues: { Args: { p_amount: number; p_entity_id: number; p_period: E['dues_period'] }; Returns: undefined };
@@ -356,3 +366,16 @@ export type BudgetRow = {
 type T = Database['public']['Tables'];
 export type Row<K extends keyof T> = T[K]['Row'];
 export type Enum<K extends keyof Database['public']['Enums']> = Database['public']['Enums'][K];
+
+/** Migration 52: what Gemini read off a COR, and the checks the database made from it. */
+export type CorStatus = 'checking' | 'matched' | 'not_matched' | 'unreadable';
+export interface CorRead { is_cor: boolean; full_name: string | null; student_no: string | null; school_year: string | null; semester: number | null }
+export interface SignupChecks {
+  is_cor: boolean; id_matches: boolean; on_list: boolean; free: boolean; name_matches: boolean; current_term: boolean;
+  in_club: boolean; auto_on: boolean; list_name: string | null; student_id: number | null; school_year: string | null; semester: number | null;
+}
+export interface ClubSignup {
+  id: string; full_name: string | null; email: string | null; student_no: string | null; course: string | null;
+  year_level: number | null; section: string | null; created_at: string; cor_path: string | null; cor_status: CorStatus | null;
+  cor_read: CorRead | null; checks: SignupChecks | null;
+}

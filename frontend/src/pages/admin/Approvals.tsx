@@ -8,6 +8,7 @@ import { useCurrentYear, useEntities, useEntityReport, useRequests } from '../..
 import { supabase, errorText } from '../../lib/supabase';
 import { CATEGORIES, categoryLabel, date, kindLabel, peso } from '../../lib/format';
 import type { Enum, Row } from '../../lib/database.types';
+import { CorChecks, corStatusChip } from '../../components/signups';
 import { Alert, Button, Card, Chip, Empty, EntityLogo, Field, Input, PageHeader, Select, Spinner, StatusChip } from '../../components/ui';
 import { IfApproved, RequestRow, Segmented } from '../../components/common';
 import { confirmAsk, promptAsk } from '../../lib/confirm';
@@ -431,6 +432,37 @@ function AllAccounts({ others, name }: { others: Row<'profiles'>[]; name: (id: n
   );
 }
 
+/** Migration 52: the club the student picked and the COR checks (read fresh, so a later club-list change shows). */
+function StudentSignup({ p }: { p: Row<'profiles'> }) {
+  const entities = useEntities();
+  const [err, setErr] = useState('');
+  const club = entities.data?.find((e) => e.id === p.requested_club_id);
+  const checks = useQuery({
+    queryKey: ['signup-checks', p.id, p.cor_checked_at],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('signup_checks_for', { p_profile: p.id });
+      if (error) throw error;
+      return data;
+    },
+  });
+  async function openCor() {
+    if (!p.cor_path) return;
+    const e = await openPrivateFile(p.cor_path, 'cor');
+    if (e) setErr(e);
+  }
+  return (
+    <div className="mt-3 rounded-[12px] border border-line p-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-[14px]">Club: <b>{club?.name ?? '—'}</b>{club && !club.auto_approve ? <span className="text-muted"> · treasurer checks by hand</span> : null}</p>
+        {corStatusChip(p.cor_status)}
+      </div>
+      <div className="mt-2"><CorChecks checks={checks.data ?? p.cor_result} read={p.cor_read} status={p.cor_status} compact /></div>
+      {err && <div className="mt-2"><Alert>{err}</Alert></div>}
+      <Button variant="ghost" className="mt-3 h-11 px-4 text-[14px]" disabled={!p.cor_path} onClick={openCor}><FileText className="size-4" aria-hidden />View COR</Button>
+    </div>
+  );
+}
+
 function AccountCard({ p }: { p: Row<'profiles'> }) {
   const qc = useQueryClient();
   const entities = useEntities();
@@ -545,6 +577,7 @@ function AccountCard({ p }: { p: Row<'profiles'> }) {
           </div>
         )}
       </div>
+      {p.requested_role === 'student' && p.requested_club_id && <StudentSignup p={p} />}
       <div className="mt-3"><Field label="Remarks" hint="Required when rejecting."><Input value={remarks} onChange={(e) => setRemarks(e.target.value)} /></Field></div>
       {studentBlocked && !match.isLoading && (
         <div className="mt-3 rounded-[14px] border border-line p-3 flex flex-wrap items-center gap-3">

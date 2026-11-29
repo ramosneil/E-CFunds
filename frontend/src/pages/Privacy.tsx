@@ -40,6 +40,7 @@ export function Privacy() {
             <><b>Messages</b> between treasurers and SAS inside the app.</>,
             <>Basic <b>security records</b>: sign-in attempts (to stop password guessing) and a log of who changed what.</>,
             <>Questions you type into <b>Ask E-CFunds</b> (the assistant) and how many you asked today.</>,
+            <>For students who sign up: the <b>club</b> you picked and a photo or PDF of your <b>COR</b> (Certificate of Registration), with the name, Student ID, school year and semester read from it.</>,
           ]} />
           <p>We never ask for passwords to other services, bank details or government IDs. Your password is stored only as a
             one-way scrambled code that nobody, including SAS, can read.</p>
@@ -57,7 +58,8 @@ export function Privacy() {
         <Section title="Who can see it">
           <List items={[
             <><b>SAS administrators</b>: all records, to do their job.</>,
-            <><b>Treasurers</b>: their own organization's or club's members, dues and money records, and totals only for the others.</>,
+            <><b>Treasurers</b>: their own organization's or club's members, dues and money records, and totals only for the others.
+              A club treasurer can also see the COR of a student who picked their club when signing up.</>,
             <><b>Students</b>: their own dues, and totals and counts for every organization and club, never other students' names or payments.</>,
           ]} />
           <p>These limits are enforced by the database itself, not only by the screens.</p>
@@ -68,7 +70,9 @@ export function Privacy() {
             <><b>Supabase</b> stores the data and handles sign-in (servers in Singapore).</>,
             <><b>Vercel</b> delivers the website.</>,
             <><b>Google</b> handles “Continue with Google” sign-in, and its Gemini AI writes the assistant's answers. When you ask
-              a question, the question and the figures you are already allowed to see are sent to Gemini to write the reply.</>,
+              a question, the question and the figures you are already allowed to see are sent to Gemini to write the reply.
+              When a student signs up, their COR is sent to Gemini only to read the name, Student ID, school year and semester;
+              E-CFunds itself compares them with the student list and the club's member list.</>,
           ]} />
           <p>We do not sell your data or use it for advertising.</p>
         </Section>

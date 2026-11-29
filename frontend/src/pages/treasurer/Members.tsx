@@ -14,6 +14,7 @@ import { toast } from '../../lib/toast';
 import { fetchAll } from '../../lib/fetchAll';
 import { SECTIONS, YEARS, boxLabel, boxOf, boxTitle, byCourseBox, courseLabel, courseOf } from '../../lib/roster';
 import { ImportSheet, useCourses } from '../admin/Students';
+import { ClubSignups, useClubSignups } from '../../components/signups';
 
 export function Members() {
   const { profile } = useAuth();
@@ -39,6 +40,9 @@ export function Members() {
   const [err, setErr] = useState('');
   const [openGroup, setOpenGroup] = useState<string | null>(null);   // the year-section shown in the pop-up list
   const [pdfBusy, setPdfBusy] = useState<string | null>(null);
+  // Clubs: "Sign-ups" tab — students who picked this club at sign-up (migration 52). Notifications open ?tab=signups.
+  const [tab, setTab] = useState<'members' | 'signups'>(() => (params.get('tab') === 'signups' ? 'signups' : 'members'));
+  const signups = useClubSignups(isClub);
 
   const members = useQuery({
     queryKey: ['memberships', entityId, year.data?.id, perSemester ? sem?.id : null],
@@ -180,6 +184,20 @@ export function Members() {
   const collected = all.filter((m) => m.is_paid).reduce((t, m) => t + Number(m.amount_due), 0);
   const toCollect = all.filter((m) => !m.is_paid).reduce((t, m) => t + Number(m.amount_due), 0);
 
+  const tabs = isClub ? (
+    <div className="mb-4 sm:w-96"><Segmented value={tab} onChange={setTab}
+      options={[['members', 'Members'], ['signups', `Sign-ups${signups.data?.length ? ` · ${signups.data.length}` : ''}`]]} /></div>
+  ) : null;
+  if (isClub && entity && tab === 'signups') {
+    return (
+      <>
+        <PageHeader title="Members" sub={`${entity.short_name} · students who picked your club when they signed up`} />
+        {tabs}
+        <ClubSignups entity={entity} />
+      </>
+    );
+  }
+
   return (
     <>
       <PageHeader title="Members" sub={entity ? `${entity.short_name} · ${peso(entity.dues_amount)} ${perSemester ? (sem ? `· ${sem.term === 1 ? '1st' : '2nd'} semester` : 'per semester') : 'per school year'}` : undefined}
@@ -191,6 +209,7 @@ export function Members() {
           {isClub && <Button variant="soft" aria-label="Import members" onClick={() => setImporting(true)}><Upload className="size-5" /><span className="hidden sm:inline">Import</span></Button>}
           {isClub && <Button aria-label="Add member" onClick={() => setAdding(true)}><UserPlus className="size-5" /><span className="hidden sm:inline">Add member</span></Button>}
         </div>} />
+      {tabs}
       <Card className="mb-4">
         <DuesBar paid={paid} members={all.length} />
         {all.length > 0 && (
