@@ -1,12 +1,12 @@
 // Signed-out welcome page — v3 (Neil, 2026-11-24): dark all the way, bold, in the style of his reference site
 // (corefitness-site.vercel.app) but with E-CFunds' own navy and gold, own words and own screens. Patterns borrowed:
-// device hero, big rounded stages with role tabs, a statement that lights up on scroll, a timeline with Pause, a
+// device hero, big rounded stages with role tabs, a statement that lights up on scroll, a self-playing timeline, a
 // searchable feature list, a reading-progress line. Nothing here signs anyone in: Sign in (/login) and Create account
 // (/register) are the existing screens. The Android app shows the same page (Neil, 2026-11-25), minus the
 // "get the app" section, with room for the phone's status bar.
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 import { Link } from 'react-router';
-import { ArrowDown, ArrowRight, Check, ChevronDown, Download, Pause, Play, Search } from 'lucide-react';
+import { ArrowDown, ArrowRight, Check, ChevronDown, Download, Search } from 'lucide-react';
 import { APK_URL } from '../../components/AndroidAppLink';
 import { IphoneSteps } from '../../components/IphoneInstall';
 import { isNative } from '../../lib/native';
@@ -209,7 +209,10 @@ function Statement() {
 
 function SemesterStage() {
   const [i, setI] = useState(0);
-  const [playing, setPlaying] = useState(() => !reduced());
+  // Plays by itself (no Pause button, Neil 2026-11-30). It waits only while a keyboard user is on the steps,
+  // and doesn't move for people who turned on "reduce motion".
+  const [hold, setHold] = useState(false);
+  const [tick, setTick] = useState(0);   // restarts the 5 s timer after a step is picked
   const [inView, setInView] = useState(false);
   const sec = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -218,22 +221,19 @@ function SemesterStage() {
     io.observe(el); return () => io.disconnect();
   }, []);
   useEffect(() => {
-    if (!playing || !inView) return;
+    if (hold || !inView || reduced()) return;
     const t = setInterval(() => setI((x) => (x + 1) % STEPS.length), 5000);
     return () => clearInterval(t);
-  }, [playing, inView]);
+  }, [hold, inView, tick]);
   const step = STEPS[i];
   const visual = [<StepPay key={0} />, <StepRemit key={1} />, <StepResolution key={2} />, <StepLiquidate key={3} />, <ReportPreview key={4} className="w-full max-w-[460px]" />][i];
   return (
-    <section ref={sec} id="semester" className="scroll-mt-[68px] py-16 lg:py-24" aria-labelledby="semester-title">
+    <section ref={sec} id="semester"
+      onFocus={(e) => { if (e.target.matches(':focus-visible')) setHold(true); }} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setHold(false); }} className="scroll-mt-[68px] py-16 lg:py-24" aria-labelledby="semester-title">
       <div className={wrap}>
         <div className="lux-stage p-2.5 sm:p-6 lg:p-8 grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[1.1fr_1fr] gap-8 lg:gap-12 items-center">
-          <div className="lux-inset relative min-h-[420px] lg:min-h-[540px] p-3 sm:p-10 pb-16 flex items-center justify-center">
+          <div className="lux-inset relative min-h-[420px] lg:min-h-[540px] p-3 sm:p-10 flex items-center justify-center">
             <div key={i} className="lux-swap w-full flex justify-center">{visual}</div>
-            <button type="button" onClick={() => setPlaying((p) => !p)} aria-label={playing ? 'Pause the steps' : 'Play the steps'}
-              className="lux-press absolute bottom-4 right-4 h-11 px-4 rounded-[12px] border border-white/25 bg-[#0E1640]/60 text-[13px] font-semibold text-white flex items-center gap-1.5 cursor-pointer">
-              {playing ? <><Pause className="size-4" aria-hidden />Pause</> : <><Play className="size-4" aria-hidden />Play</>}
-            </button>
           </div>
           <div className="px-2 sm:px-4 pb-4 lg:pb-0">
             <h2 id="semester-title" className="text-[15px] font-semibold text-[#A9B5DA]">One semester at a club</h2>
@@ -245,7 +245,7 @@ function SemesterStage() {
             <ol className="mt-9 grid grid-cols-5 gap-2" aria-label="Steps">
               {STEPS.map((s, j) => (
                 <li key={s.when}>
-                  <button type="button" onClick={() => { setI(j); setPlaying(false); }} aria-current={j === i ? 'step' : undefined}
+                  <button type="button" onClick={() => { setI(j); setTick((t) => t + 1); }} aria-current={j === i ? 'step' : undefined}
                     className="w-full min-h-11 text-left cursor-pointer group py-2">
                     <span className={`block h-1 rounded-full transition-colors ${j === i ? 'bg-pocket-cash' : 'bg-white/15 group-hover:bg-white/30'}`} />
                     <span className={`block mt-2 text-[12px] font-semibold leading-tight ${j === i ? 'text-white' : 'text-[#A9B5DA]'}`}>{s.when}</span>

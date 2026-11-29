@@ -384,3 +384,5 @@ Newest last. Each session adds one entry at the end: what was done, decisions, w
 - **2026-11-30 "Saved with SAS" → "Savings"** (Neil): every visible label, sentence, PDF/Excel export and the landing page say
   "Savings" (and "savings" in sentences); the database error "Not enough saved with SAS" is reworded in `errorText`; the
   `chat` assistant prompt says "savings" (chat v12). Column names (`saved_with_sas`) unchanged.
+- **2026-11-30 landing page steps play by themselves** (Neil): removed the Pause/Play button on "One semester at a club";
+  the steps advance every 5 s, a picked step restarts the timer, keyboard focus holds it, reduce-motion stays still.
