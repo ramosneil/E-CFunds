@@ -91,7 +91,7 @@ export async function orgReport(format: 'pdf' | 'csv', entity: Entity, year: Yea
   });
   let y = tiles(doc, top, [
     { label: 'Cash on hand', value: peso(rep.cash_on_hand) },
-    { label: 'Saved with SAS', value: peso(rep.saved_with_sas) },
+    { label: 'Savings', value: peso(rep.saved_with_sas) },
     { label: 'Collected', value: peso(rep.collections) },
     { label: 'Spent', value: peso(rep.expenses) },
   ]);
@@ -163,7 +163,7 @@ export async function schoolSummary(year: Year) {
   let y = tiles(doc, top, [
     { label: 'Collected', value: peso(sum('collections')) },
     { label: 'Cash on hand', value: peso(sum('cash_on_hand')) },
-    { label: 'Saved with SAS', value: peso(sum('saved_with_sas')) },
+    { label: 'Savings', value: peso(sum('saved_with_sas')) },
     { label: 'Spent', value: peso(sum('expenses')) },
   ]);
   const order = [...rows].sort((a, b) => b.total_fund - a.total_fund || a.short_name.localeCompare(b.short_name));

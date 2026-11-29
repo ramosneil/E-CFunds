@@ -113,7 +113,7 @@ export function FinancialReportSheet({ entityId, yearId, onClose }: { entityId: 
               <Row label={`Expenses (${r.expense_groups.length} activit${r.expense_groups.length === 1 ? 'y' : 'ies'})`} v={-Number(r.total_expenses)} />
               {Math.abs(Number(r.adjustments)) >= 0.005 && <Row label="Adjustments by SAS" v={r.adjustments} />}
               <div className="border-t border-line pt-1.5"><Row label="Total remaining fund" v={r.remaining_fund} bold /></div>
-              <p className="text-[13px] text-muted">Cash on hand {peso(r.cash_on_hand)} · saved with SAS {peso(r.saved_with_sas)}</p>
+              <p className="text-[13px] text-muted">Cash on hand {peso(r.cash_on_hand)} · savings {peso(r.saved_with_sas)}</p>
             </Card>
 
             <div>

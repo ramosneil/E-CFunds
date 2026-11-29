@@ -57,7 +57,7 @@ export function IfApproved({ kind, amount, cash, saved }: { kind: Row<'fund_requ
     : { cash: cash - a, saved };
   const rows: [string, number, number, string][] = [
     ['Cash on hand', cash, after.cash, 'bg-pocket-cash'],
-    ['Saved with SAS', saved, after.saved, 'bg-primary'],
+    ['Savings', saved, after.saved, 'bg-primary'],
   ];
   return (
     <div className="rounded-[16px] bg-surface2 p-4">
@@ -72,7 +72,7 @@ export function IfApproved({ kind, amount, cash, saved }: { kind: Row<'fund_requ
           </div>
         ))}
       </dl>
-      {kind !== 'expense' && <p className="text-[12px] text-muted mt-2">Moves money between cash on hand and savings with SAS.</p>}
+      {kind !== 'expense' && <p className="text-[12px] text-muted mt-2">Moves money between cash on hand and savings.</p>}
     </div>
   );
 }

@@ -303,7 +303,7 @@ export function LiquidateSheet({ b, onClose }: { b: Budget; onClose: () => void 
             </ul>
           ) : <p className="text-[13px] text-muted">None yet. File each expense under Requests → Expense and pick this budget, so it counts here.</p>}
         </div>
-        {unspent > 0 && <Alert tone="warn">{peso(unspent)} was released but not spent. When SAS approves this liquidation it goes back to your savings with SAS automatically — hand that cash to SAS.</Alert>}
+        {unspent > 0 && <Alert tone="warn">{peso(unspent)} was released but not spent. When SAS approves this liquidation it goes back to your savings automatically — hand that cash to SAS.</Alert>}
         <Field label="Activity report" hint="What happened, what was bought, what was left. SAS reads this with the receipts.">
           <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={4} maxLength={1000}
             className="w-full rounded-[14px] bg-surface border border-line focus:border-primary outline-none p-3 text-[15px]" />

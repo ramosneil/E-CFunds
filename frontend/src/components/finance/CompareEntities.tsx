@@ -26,7 +26,7 @@ export function CompareEntities({ rows, logos, onOpen, big, initial = 'fund' }: 
     <div>
       {!big && <div className="mb-3 sm:max-w-md"><Segmented value={m} onChange={setM} options={[['fund', 'Fund'], ['collected', 'Collected'], ['spent', 'Spent'], ['dues', 'Dues %']]} /></div>}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-muted mb-2">
-        {m === 'fund' ? <><Key color="var(--chart-cash)">Cash on hand</Key><Key color="var(--chart-saved)">Saved with SAS</Key></>
+        {m === 'fund' ? <><Key color="var(--chart-cash)">Cash on hand</Key><Key color="var(--chart-saved)">Savings</Key></>
           : <Key color={color}>{m === 'collected' ? 'Collected this year' : m === 'spent' ? 'Spent this year' : 'Members who paid dues (this semester)'}</Key>}
       </div>
       <ul className="divide-y divide-line">
@@ -76,13 +76,13 @@ export function CashSaved({ cash, saved, big }: { cash: number; saved: number; b
   const cp = t ? Math.round((c / t) * 100) : 0;
   return (
     <div>
-      <div className={`flex rounded-full bg-surface2 overflow-hidden ${big ? 'h-6' : 'h-3.5'}`} role="img" aria-label={`Cash on hand ${peso(cash)}, saved with SAS ${peso(saved)}`}>
+      <div className={`flex rounded-full bg-surface2 overflow-hidden ${big ? 'h-6' : 'h-3.5'}`} role="img" aria-label={`Cash on hand ${peso(cash)}, savings ${peso(saved)}`}>
         {c > 0 && <div className="h-full bg-chart-cash" style={{ width: `${(c / t) * 100}%` }} />}
         {s > 0 && <div className={`h-full flex-1 bg-chart-saved ${c > 0 ? 'border-l-2 border-surface' : ''}`} />}
       </div>
       <div className={`mt-3 grid grid-cols-2 gap-3 ${big ? 'text-[18px]' : 'text-[13.5px]'}`}>
         <div><Key color="var(--chart-cash)"><span className="text-muted">Cash on hand (treasurer)</span></Key><p className={`money font-display font-bold leading-tight mt-1 ${big ? 'text-[34px]' : 'text-[20px]'}`}>{peso(cash)}</p><p className="text-muted">{t ? `${cp}%` : '—'}</p></div>
-        <div><Key color="var(--chart-saved)"><span className="text-muted">Saved with SAS</span></Key><p className={`money font-display font-bold leading-tight mt-1 ${big ? 'text-[34px]' : 'text-[20px]'}`}>{peso(saved)}</p><p className="text-muted">{t ? `${100 - cp}%` : '—'}</p></div>
+        <div><Key color="var(--chart-saved)"><span className="text-muted">Savings</span></Key><p className={`money font-display font-bold leading-tight mt-1 ${big ? 'text-[34px]' : 'text-[20px]'}`}>{peso(saved)}</p><p className="text-muted">{t ? `${100 - cp}%` : '—'}</p></div>
       </div>
     </div>
   );

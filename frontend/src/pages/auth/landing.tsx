@@ -15,7 +15,7 @@ export function AppWindow({ className = '' }: { className?: string }) {
   const orgs: [string, string, number][] = [['Sports Club', '₱8,470.00', 93], ['LSC', '₱320.00', 97], ['JOES', '₱40.00', 100]];
   return (
     <div className={`rounded-[18px] bg-[#131D52] border border-white/15 shadow-[0_40px_80px_-30px_rgb(5_10_40/.8)] overflow-hidden text-white ${className}`} role="img"
-      aria-label="E-CFunds SAS dashboard with example numbers: cash on hand, saved with SAS, a resolution request waiting, and each organization's funds">
+      aria-label="E-CFunds SAS dashboard with example numbers: cash on hand, savings, a resolution request waiting, and each organization's funds">
       <div className="flex items-center gap-2 px-4 h-9 border-b border-white/10 bg-white/[0.04]">
         <span className="size-2.5 rounded-full bg-white/25" /><span className="size-2.5 rounded-full bg-white/25" /><span className="size-2.5 rounded-full bg-white/25" />
         <span className="ml-3 min-w-0 truncate whitespace-nowrap rounded-full bg-white/10 px-3 py-0.5 text-[11px] text-hero-muted">e-cfunds.vercel.app</span>
@@ -37,7 +37,7 @@ export function AppWindow({ className = '' }: { className?: string }) {
             <p className="text-[10px] tracking-[0.08em] uppercase font-semibold text-hero-muted">Funds · all orgs and clubs</p>
             <div className="grid grid-cols-2 gap-3 mt-1.5">
               <div><p className="text-[10.5px] text-hero-muted flex items-center gap-1"><i className="size-1.5 rounded-full bg-pocket-cash" />Cash on hand</p><p className="money font-display font-extrabold text-[15px] min-[400px]:text-[19px]">₱1,250.00</p></div>
-              <div><p className="text-[10.5px] text-hero-muted flex items-center gap-1"><i className="size-1.5 rounded-full bg-pocket-saved" />Saved with SAS</p><p className="money font-display font-extrabold text-[15px] min-[400px]:text-[19px]">₱8,830.00</p></div>
+              <div><p className="text-[10.5px] text-hero-muted flex items-center gap-1"><i className="size-1.5 rounded-full bg-pocket-saved" />Savings</p><p className="money font-display font-extrabold text-[15px] min-[400px]:text-[19px]">₱8,830.00</p></div>
             </div>
             <div className="mt-2.5"><Pocket cash={1250} saved={8830} h="h-1.5" /></div>
           </div>
@@ -122,7 +122,7 @@ export function PhoneMini({ className = '' }: { className?: string }) {
             <p className="text-[9px] tracking-[0.08em] uppercase font-semibold text-hero-muted">Funds · 2026–2027</p>
             <div className="grid grid-cols-2 gap-2 mt-1">
               <div><p className="text-[9.5px] text-hero-muted">Cash on hand</p><p className="money font-display font-extrabold text-[15px]">₱1,250.00</p></div>
-              <div><p className="text-[9.5px] text-hero-muted">Saved with SAS</p><p className="money font-display font-extrabold text-[15px]">₱8,470.00</p></div>
+              <div><p className="text-[9.5px] text-hero-muted">Savings</p><p className="money font-display font-extrabold text-[15px]">₱8,470.00</p></div>
             </div>
             <div className="mt-2"><Pocket cash={1250} saved={8470} h="h-1.5" /></div>
           </div>
@@ -229,7 +229,7 @@ export function StepRemit() {
       <div className="mt-3 rounded-[16px] bg-white border border-[#DDE2EE] p-3.5 text-[12.5px] space-y-2" aria-hidden>
         <p className="font-semibold">If approved</p>
         <div className="flex justify-between"><span className="text-[#566080]">Cash on hand</span><span className="money">₱560.00 → <b>₱100.00</b></span></div>
-        <div className="flex justify-between"><span className="text-[#566080]">Saved with SAS</span><span className="money">₱0.00 → <b>₱460.00</b></span></div>
+        <div className="flex justify-between"><span className="text-[#566080]">Savings</span><span className="money">₱0.00 → <b>₱460.00</b></span></div>
       </div>
       <div className="mt-3 flex items-center justify-between" aria-hidden>
         <span className="text-[12px] text-[#566080]">Waiting for SAS</span>

@@ -88,7 +88,7 @@ export async function financialReportPdf(r: FinancialReport, cash: CashCount) {
   ]);
   plain(`Remaining Cash for AY ${r.school_year}${r.semester_term ? `, ${termLabel(r.semester_term).replace('SEMESTER', 'Semester')}` : ''}`, null, { bold: true });
   plain('Cash on hand (with the treasurer)', r.cash_on_hand, { indent: true });
-  plain('Saved with SAS', r.saved_with_sas, { indent: true });
+  plain('Savings', r.saved_with_sas, { indent: true });
 
   const lastY = () => (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY;
   const sheet = {

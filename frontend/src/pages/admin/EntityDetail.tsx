@@ -54,7 +54,7 @@ export function LatestLine({ e, org }: { e?: { kind: string; amount: number; dir
   return (
     <span className="block truncate">Latest: {org && <b className="text-white">{org} · </b>}<b className="text-white">{kindLabel[e.kind] ?? e.kind}</b>{' '}
       <span className="money">{t === 0 ? peso(e.amount) : peso(t, { sign: true })}</span>
-      {e.kind === 'remittance' ? ' cash → saved with SAS' : e.kind === 'release' ? ' saved → cash' : ''} · {ago(e.created_at)}{e.description ? ` · ${e.description}` : ''}</span>
+      {e.kind === 'remittance' ? ' cash → savings' : e.kind === 'release' ? ' saved → cash' : ''} · {ago(e.created_at)}{e.description ? ` · ${e.description}` : ''}</span>
   );
 }
 
@@ -177,7 +177,7 @@ export function EntityDetail() {
               </Card>
               <Card>
                 <h2 className="font-display text-[17px] font-bold">Release funds</h2>
-                <p className="text-[14px] text-muted mt-1 mb-4">Give the treasurer cash from what's saved with SAS, without a request.</p>
+                <p className="text-[14px] text-muted mt-1 mb-4">Give the treasurer cash from savings, without a request.</p>
                 <Button variant="gold" className="w-full" disabled={r.saved_with_sas <= 0} onClick={() => setReleasing(true)}><HandCoins className="size-5" />Release</Button>
               </Card>
               <Card>
@@ -278,7 +278,7 @@ function AdjustSheet({ onClose, entityId, cash, saved }: { onClose: () => void; 
     if (!(a > 0)) { setErr('Enter an amount above ₱0.00.'); return; }
     if (over) return;
     if (reason.trim().length < 3) { setErr('Write the reason for this adjustment.'); return; }
-    if (!(await confirmAsk({ title: `${dir === 'add' ? 'Add' : 'Take'} ${peso(a)} ${dir === 'add' ? 'to' : 'from'} ${pocket === 'cash' ? 'cash on hand' : 'saved with SAS'}?`,
+    if (!(await confirmAsk({ title: `${dir === 'add' ? 'Add' : 'Take'} ${peso(a)} ${dir === 'add' ? 'to' : 'from'} ${pocket === 'cash' ? 'cash on hand' : 'savings'}?`,
       body: `Reason: “${reason.trim()}”. This is recorded in the ledger and the activity log.`, confirm: 'Record adjustment', tone: 'primary' }))) return;
     setBusy(true); setErr('');
     const { error } = await supabase.rpc('admin_adjust', { p_entity_id: entityId, p_pocket: pocket, p_direction: dir === 'add' ? 1 : -1, p_amount: a, p_reason: reason.trim() });
@@ -289,9 +289,9 @@ function AdjustSheet({ onClose, entityId, cash, saved }: { onClose: () => void; 
   return (
     <Sheet open onClose={onClose} title="Add an adjustment">
       <form onSubmit={submit} className="space-y-4">
-        <Segmented value={pocket} onChange={setPocket} options={[['cash', 'Cash on hand'], ['saved', 'Saved with SAS']]} />
+        <Segmented value={pocket} onChange={setPocket} options={[['cash', 'Cash on hand'], ['saved', 'Savings']]} />
         <Segmented value={dir} onChange={setDir} options={[['add', 'Add'], ['subtract', 'Take away']]} />
-        <Field label="Amount" hint={`${pocket === 'cash' ? 'Cash on hand' : 'Saved with SAS'} now: ${peso(have)}`}
+        <Field label="Amount" hint={`${pocket === 'cash' ? 'Cash on hand' : 'Savings'} now: ${peso(have)}`}
           error={over ? `That's more than the ${peso(have)} in this pocket.` : null}>
           <Input inputMode="decimal" required value={amount} onChange={(e) => setAmount(e.target.value)} aria-invalid={over || undefined} className="money text-[22px] h-14 font-semibold" placeholder="0.00" />
         </Field>
@@ -302,7 +302,7 @@ function AdjustSheet({ onClose, entityId, cash, saved }: { onClose: () => void; 
           <div className="rounded-[16px] bg-surface2 p-4 text-[14px] space-y-1">
             <p className="micro text-muted mb-1">After the adjustment</p>
             <p className="flex justify-between"><span>Cash on hand</span><span className="money"><span className="text-muted">{peso(cash)}</span> → <b>{peso(after.cash)}</b></span></p>
-            <p className="flex justify-between"><span>Saved with SAS</span><span className="money"><span className="text-muted">{peso(saved)}</span> → <b>{peso(after.saved)}</b></span></p>
+            <p className="flex justify-between"><span>Savings</span><span className="money"><span className="text-muted">{peso(saved)}</span> → <b>{peso(after.saved)}</b></span></p>
           </div>
         )}
         {err && <Alert>{err}</Alert>}
@@ -330,7 +330,7 @@ function TurnoverCard({ entityId, yearId, yearLabel, r }: { entityId: number; ye
 
   async function close() {
     if (!(await confirmAsk({ title: `Close ${yearLabel} for this org/club?`, confirm: 'Close school year', tone: 'bad',
-      body: `${peso(r.saved_with_sas)} saved with SAS carries over to the next officers. The current treasurer's account is disabled (they get a note). This cannot be undone.` }))) return;
+      body: `${peso(r.saved_with_sas)} in savings carries over to the next officers. The current treasurer's account is disabled (they get a note). This cannot be undone.` }))) return;
     setBusy(true); setErr('');
     const { error } = await supabase.rpc('close_school_year', { p_entity_id: entityId, p_school_year_id: yearId });
     setBusy(false);
@@ -354,7 +354,7 @@ function TurnoverCard({ entityId, yearId, yearLabel, r }: { entityId: number; ye
     <Card>
       <h2 className="font-display text-[17px] font-bold">School year closed</h2>
       <p className="text-[14px] text-muted mt-1 flex items-center gap-2"><CheckCircle2 className="size-5 text-ok" aria-hidden />
-        {yearLabel} is closed. Cash on hand <b className="money text-ink">{peso(r.cash_on_hand)}</b> and saved with SAS <b className="money text-ink">{peso(r.saved_with_sas)}</b> carry over to the next officers.</p>
+        {yearLabel} is closed. Cash on hand <b className="money text-ink">{peso(r.cash_on_hand)}</b> and savings <b className="money text-ink">{peso(r.saved_with_sas)}</b> carry over to the next officers.</p>
       {err && <div className="mt-3"><Alert>{err}</Alert></div>}
       <Button variant="ghost" className="w-full mt-4" busy={busy} onClick={reopen}>Reopen {yearLabel}</Button>
       <p className="text-[12.5px] text-muted mt-2">Closed by mistake? Reopening lets the org/club file again and gives the treasurer whom the close turned off their account back. Your reason is kept.</p>

@@ -381,3 +381,6 @@ Newest last. Each session adds one entry at the end: what was done, decisions, w
   club + checks + View COR; Privacy Notice updated. Rehearsed 22 checks (rolled back); preview screenshots 375/412/1366,
   light + dark, no overflow. Live 6fc16bc; seen live (public Privacy page; Approvals as SAS). Neil's Chrome kept the old
   cached app after "Update" (closes/reopens fix it). Phone test with a real COR: handoff.
+- **2026-11-30 "Saved with SAS" → "Savings"** (Neil): every visible label, sentence, PDF/Excel export and the landing page say
+  "Savings" (and "savings" in sentences); the database error "Not enough saved with SAS" is reworded in `errorText`; the
+  `chat` assistant prompt says "savings" (chat v12). Column names (`saved_with_sas`) unchanged.

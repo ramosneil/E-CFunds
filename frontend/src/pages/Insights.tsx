@@ -93,7 +93,7 @@ export function Insights() {
     entityId
       ? { kicker: 'Activities', title: 'Budget vs actual', note: acts.length ? `${acts.length} activit${acts.length === 1 ? 'y' : 'ies'} · ${peso(at.spent)} spent of ${peso(at.approved)} approved · ${peso(at.returned)} returned to savings.` : undefined,
           body: <BudgetVsActual activities={acts} big /> }
-      : { kicker: 'Comparison', title: 'Orgs and clubs side by side', note: 'Each fund split into cash on hand and savings with SAS, biggest first.',
+      : { kicker: 'Comparison', title: 'Orgs and clubs side by side', note: 'Each fund split into cash on hand and savings, biggest first.',
           body: <div className="max-w-4xl"><CompareEntities rows={rows} logos={logos} big /></div> },
     { kicker: 'Summary', title: 'In short', body: (
       <ul className="space-y-4 text-[18px] sm:text-[24px] max-w-[46ch] list-disc pl-6">
@@ -101,7 +101,7 @@ export function Insights() {
         <li>{spendSentence(f)}</li>
         {k.members > 0 && <li>{Math.round((k.paid / k.members) * 100)}% of members paid their dues this semester ({k.paid} of {k.members}).</li>}
         {entityId && acts.length > 0 && <li>{acts.filter((a) => a.state === 'liquidated').length} of {acts.length} activities fully liquidated.</li>}
-        <li>Cash on hand {peso(k.cash)} · saved with SAS {peso(k.saved)}.</li>
+        <li>Cash on hand {peso(k.cash)} · savings {peso(k.saved)}.</li>
       </ul>) },
   ];
 

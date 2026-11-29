@@ -191,8 +191,8 @@ function ResolutionCard({ r, entity, cash, saved }: { r: Row<'fund_requests'>; e
     let note = remarks.trim();
     if (approve) {
       if (!(a > 0)) { setErr('Type the amount written in the resolution.'); return; }
-      if (over) { setErr(`More than ${org} has saved with SAS (${peso(saved)}).`); return; }
-      if (!(await confirmAsk({ title: `Release ${peso(a)} to ${org}?`, body: `From “${r.file_name ?? 'the resolution'}”. ${peso(a)} moves from ${org}'s savings with SAS to its cash on hand right away.`, confirm: 'Approve', tone: 'primary' }))) return;
+      if (over) { setErr(`More than ${org} has in savings (${peso(saved)}).`); return; }
+      if (!(await confirmAsk({ title: `Release ${peso(a)} to ${org}?`, body: `From “${r.file_name ?? 'the resolution'}”. ${peso(a)} moves from ${org}'s savings to its cash on hand right away.`, confirm: 'Approve', tone: 'primary' }))) return;
     } else if (note.length < 3) {
       const reason = await promptAsk({ title: `Reject ${org}'s resolution?`, body: 'The treasurer sees this reason and can send it again.', confirm: 'Reject', tone: 'bad',
         input: { label: 'Reason', placeholder: 'e.g. No signature of the adviser', minLength: 3 } });
@@ -215,8 +215,8 @@ function ResolutionCard({ r, entity, cash, saved }: { r: Row<'fund_requests'>; e
         </Button>
       )}
       <div className="mt-4">
-        <Field label="Amount in the resolution" hint={<>Read it from the file. {org} has <b className="money text-ink">{peso(saved)}</b> saved with SAS.</>}
-          error={over ? `More than ${org} has saved with SAS (${peso(saved)}).` : null}>
+        <Field label="Amount in the resolution" hint={<>Read it from the file. {org} has <b className="money text-ink">{peso(saved)}</b> in savings.</>}
+          error={over ? `More than ${org} has in savings (${peso(saved)}).` : null}>
           <Input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} className="money text-[22px] h-14 font-semibold" placeholder="0.00" />
         </Field>
       </div>
@@ -269,7 +269,7 @@ function LiquidationCard({ r, entity }: { r: Row<'fund_requests'>; entity?: Row<
   async function decide(approve: boolean) {
     let note: string | undefined;
     if (approve) {
-      if (!(await confirmAsk({ title: `Approve ${org}'s liquidation?`, body: `Spent ${peso(spent)} of ${peso(released)} released.${released > spent ? ` ${peso(released - spent)} goes back to ${org}'s savings with SAS.` : ''}`, confirm: 'Approve', tone: 'primary' }))) return;
+      if (!(await confirmAsk({ title: `Approve ${org}'s liquidation?`, body: `Spent ${peso(spent)} of ${peso(released)} released.${released > spent ? ` ${peso(released - spent)} goes back to ${org}'s savings.` : ''}`, confirm: 'Approve', tone: 'primary' }))) return;
     } else {
       const reason = await promptAsk({ title: `Return ${org}'s liquidation?`, body: 'The treasurer fixes it and sends it again.', confirm: 'Return', tone: 'bad',
         input: { label: 'What to fix', placeholder: 'e.g. Attach the official receipt for the trophies', minLength: 3 } });

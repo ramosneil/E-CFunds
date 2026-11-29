@@ -15,7 +15,7 @@ export const ROLES: { key: RoleKey; tab: string; title: string; device: string; 
 
 export const STEPS: { when: string; title: string; body: string }[] = [
   { when: 'Enrollment week', title: 'Members pay. Receipts number themselves.', body: 'The treasurer records each member’s dues by section. A receipt like SPORTSCLUB-2026-0012 is issued at once and is never reused.' },
-  { when: 'After collection', title: 'Cash goes to SAS.', body: 'The treasurer remits the cash on hand. When SAS approves, it moves from cash on hand to savings with SAS.' },
+  { when: 'After collection', title: 'Cash goes to SAS.', body: 'The treasurer remits the cash on hand. When SAS approves, it moves from cash on hand to savings.' },
   { when: 'Before the activity', title: 'One file, one request.', body: 'The treasurer attaches the signed resolution. SAS reads the amount in the file and releases it from the club’s savings.' },
   { when: 'After the activity', title: 'Receipts in, unspent back.', body: 'The treasurer lists each receipt item and attaches the files. When SAS approves, the unspent money goes back to savings.' },
   { when: 'End of semester', title: 'The report fills itself in.', body: 'Collections, every activity’s items and the totals come from the ledger, in the SAS Financial Report form, ready to sign.' },
@@ -26,7 +26,7 @@ export const FEATURE_GROUPS: { name: string; blurb: string; items: Feature[] }[]
   { name: 'Treasurers', blurb: 'Members, dues and the club’s requests.', items: [
     { title: 'Members by year and section', line: 'Year cards with section tiles; tap a section to see its members.', who: 'Treasurers of clubs and organizations.', steps: ['Open Members.', 'Tap a section tile, like 3A.', 'Record a payment or open a receipt from the list.'] },
     { title: 'Dues with numbered receipts', line: 'Every payment gets its own receipt number that is never reused.', who: 'Treasurers record; members see their receipt.', steps: ['Record the payment.', 'A receipt number is issued at once.', 'An undo voids the receipt; the number is never given again.'] },
-    { title: 'Remit to SAS', line: 'Move cash on hand into savings with SAS.', who: 'Treasurers send; SAS approves.', steps: ['Type the amount and send it.', 'SAS approves or rejects with a reason.', 'Approved money shows as Saved with SAS.'] },
+    { title: 'Remit to SAS', line: 'Move cash on hand into savings.', who: 'Treasurers send; SAS approves.', steps: ['Type the amount and send it.', 'SAS approves or rejects with a reason.', 'Approved money shows as Savings.'] },
     { title: 'Resolution requests', line: 'Attach the signed resolution; SAS releases the amount written in it.', who: 'Treasurers file; SAS decides.', steps: ['Attach the resolution file.', 'SAS opens it and types the amount.', 'The amount moves from savings to cash on hand.'] },
     { title: 'Liquidation with receipt items', line: 'Activity name, items and files; the amount spent adds itself up.', who: 'Treasurers liquidate; SAS checks.', steps: ['Type the activity name and each receipt item.', 'Attach the receipts and send.', 'On approval, unspent money returns to savings.'] },
     { title: 'Remind unpaid members', line: 'One tap sends a reminder to members who still owe dues.', who: 'Treasurers.', steps: ['Open Members.', 'Tap Remind unpaid.', 'Members who still owe get a notification.'] },

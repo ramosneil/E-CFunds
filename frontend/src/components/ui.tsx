@@ -161,7 +161,7 @@ export function PocketBar({ cash, saved, onHero, bare }: { cash: number; saved: 
   return (
     <div>
       <div className={cx('h-2.5 rounded-full overflow-hidden flex', onHero ? 'bg-white/15' : 'bg-surface2')}
-        role="img" aria-label={`Cash on hand ${peso(cash)}, saved with SAS ${peso(saved)}`}>
+        role="img" aria-label={`Cash on hand ${peso(cash)}, savings ${peso(saved)}`}>
         {total > 0 && <div className="bg-pocket-cash h-full" style={{ width: `${c}%` }} />}
         {total > 0 && <div className={cx('h-full flex-1', onHero ? 'bg-pocket-saved' : 'bg-primary')} />}
       </div>
@@ -223,7 +223,7 @@ export function HeroCard({ label, cash, saved, foot, latest, pending }: {
           <dd className={big} style={size}>{peso(c.shown)}</dd>
         </div>
         <div className="min-w-0 [container-type:inline-size]">
-          <dt className="flex items-center gap-1.5 text-[13px] text-hero-muted"><i className="size-2 rounded-full bg-pocket-saved" aria-hidden />Saved with SAS</dt>
+          <dt className="flex items-center gap-1.5 text-[13px] text-hero-muted"><i className="size-2 rounded-full bg-pocket-saved" aria-hidden />Savings</dt>
           <dd className={big} style={size}>{peso(s.shown)}</dd>
         </div>
       </dl>

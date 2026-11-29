@@ -98,7 +98,7 @@ export function SampleFundCard({ className = '', compact = false }: { className?
           <dd className={`money font-display font-extrabold leading-tight ${compact ? 'text-[22px]' : 'text-[26px]'}`}>₱1,250.00</dd>
         </div>
         <div>
-          <dt className="flex items-center gap-1.5 text-[13px] text-hero-muted"><i className="size-2 rounded-full bg-pocket-saved" aria-hidden />Saved with SAS</dt>
+          <dt className="flex items-center gap-1.5 text-[13px] text-hero-muted"><i className="size-2 rounded-full bg-pocket-saved" aria-hidden />Savings</dt>
           <dd className={`money font-display font-extrabold leading-tight ${compact ? 'text-[22px]' : 'text-[26px]'}`}>₱8,470.00</dd>
         </div>
       </dl>

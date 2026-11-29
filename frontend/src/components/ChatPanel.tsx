@@ -6,7 +6,7 @@ import { supabase } from '../lib/supabase';
 type Turn = { role: 'user' | 'assistant'; text: string; error?: boolean };
 
 const SUGGEST: Record<string, string[]> = {
-  admin: ['How much do all orgs have in total?', 'Which requests are waiting for me?', 'Which org has the most saved with SAS?'],
+  admin: ['How much do all orgs have in total?', 'Which requests are waiting for me?', 'Which org has the most savings?'],
   treasurer: ['How much can I remit to SAS now?', 'Who still owes dues?', 'Paano mag-file ng expense?'],
   student: ['Have I paid all my dues?', 'How much does each org have?', 'Paano mag-sign in gamit ang Student ID?'],
 };

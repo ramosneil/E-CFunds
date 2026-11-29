@@ -33,7 +33,7 @@ export function pocketBar(doc: Doc, y: number, cash: number, saved: number) {
     if (c > 0) bar(doc, x, y, s > 0 ? cw - GAP / 2 : w, h, C.cash, 2);
     if (s > 0) bar(doc, c > 0 ? x + cw + GAP / 2 : x, y, c > 0 ? w - cw - GAP / 2 : w, h, C.saved, 2);
   }
-  legend(doc, x, y + h + 5.5, [[`Cash on hand ${peso(cash)}`, C.cash], [`Saved with SAS ${peso(saved)}`, C.saved]]);
+  legend(doc, x, y + h + 5.5, [[`Cash on hand ${peso(cash)}`, C.cash], [`Savings ${peso(saved)}`, C.saved]]);
   return y + h + 10;
 }
 
@@ -55,7 +55,7 @@ export function hBars(doc: Doc, y: number, rows: { label: string; value: number;
 export function stackedPockets(doc: Doc, y: number, rows: { label: string; cash: number; saved: number }[]) {
   const x = PAGE.m, full = doc.internal.pageSize.getWidth() - PAGE.m * 2, lw = 30, valW = 28;
   const bw = full - lw - valW, max = Math.max(1, ...rows.map((r) => Math.max(0, r.cash) + Math.max(0, r.saved))), rowH = 7, h = 4;
-  legend(doc, x + lw, y, [['Cash on hand', C.cash], ['Saved with SAS', C.saved]]);
+  legend(doc, x + lw, y, [['Cash on hand', C.cash], ['Savings', C.saved]]);
   y += 4;
   rows.forEach((r, i) => {
     const yy = y + i * rowH, c = Math.max(0, r.cash), s = Math.max(0, r.saved);

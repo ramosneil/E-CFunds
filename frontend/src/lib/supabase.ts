@@ -27,5 +27,5 @@ export function logoUrl(path: string | null | undefined): string | null {
 export function errorText(e: unknown): string {
   if (!e) return 'Something went wrong.';
   const m = typeof e === 'object' && e && 'message' in e ? String((e as { message: unknown }).message) : String(e);
-  return m.replace(/^ERROR:\s*/i, '').trim() || 'Something went wrong.';
+  return m.replace(/^ERROR:\s*/i, '').replace(/Not enough saved with SAS/g, 'Not enough in savings').trim() || 'Something went wrong.';
 }

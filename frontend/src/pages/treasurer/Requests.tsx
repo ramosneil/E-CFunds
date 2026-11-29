@@ -68,7 +68,7 @@ export function Requests() {
           {toLiquidate.length > 0 && (
             <Card>
               <SectionTitle>Liquidate · {toLiquidate.length}</SectionTitle>
-              <p className="text-[13px] text-muted -mt-1 mb-2">After the activity, attach the receipts and report and type how much was spent. Unspent cash goes back to your savings with SAS.</p>
+              <p className="text-[13px] text-muted -mt-1 mb-2">After the activity, attach the receipts and report and type how much was spent. Unspent cash goes back to your savings.</p>
               <div className="divide-y divide-line">
                 {toLiquidate.map((r) => (
                   <div key={r.id} data-focus={`req-${r.id}`}>
@@ -199,7 +199,7 @@ function NewRequest({ initial, again, entityId, yearId, onClose }: { initial: Ki
         <Segmented value={kind} onChange={(k) => { setKind(k); setFile(null); setErr(''); }} options={KINDS} />
         {kind === 'resolution' ? (
           <>
-            <p className="text-[14px] text-muted -mt-1">Attach the signed resolution. The amount must be written in it — SAS reads the file, then approves (the money moves from your savings with SAS to your cash on hand) or rejects it with a reason.</p>
+            <p className="text-[14px] text-muted -mt-1">Attach the signed resolution. The amount must be written in it — SAS reads the file, then approves (the money moves from your savings to your cash on hand) or rejects it with a reason.</p>
             <label className="flex items-center gap-3 rounded-[14px] border border-dashed border-line p-4 cursor-pointer hover:bg-surface2">
               <span className="size-10 rounded-[12px] bg-gold-soft text-gold-text grid place-items-center"><Signature className="size-5" /></span>
               <span className="min-w-0 flex-1">
@@ -208,7 +208,7 @@ function NewRequest({ initial, again, entityId, yearId, onClose }: { initial: Ki
               </span>
               <input type="file" accept="image/*,application/pdf" className="sr-only" onChange={(e) => { pick(e.target.files?.[0] ?? null); e.target.value = ''; }} />
             </label>
-            {r && <p className="text-[13px] text-muted">Saved with SAS now: <b className="money text-ink">{peso(r.saved_with_sas)}</b></p>}
+            {r && <p className="text-[13px] text-muted">Savings now: <b className="money text-ink">{peso(r.saved_with_sas)}</b></p>}
           </>
         ) : (
           <>
@@ -278,7 +278,7 @@ function LiquidateResolution({ r, entityId, onClose }: { r: Req; entityId: numbe
     if (problem) { setErr(problem); return; }
     if (!valid) { setErr(`The items add up to ${peso(s)}, more than the ${peso(released)} released.`); return; }
     if (!files.length) { setErr('Attach the receipts or the liquidation report.'); return; }
-    if (!(await confirmAsk({ title: 'Send the liquidation to SAS?', body: `${title.trim()}: spent ${peso(s)} of ${peso(released)} released (${itemsPayload(items).length} item${itemsPayload(items).length === 1 ? '' : 's'}), with ${files.length} file${files.length > 1 ? 's' : ''}.${released > s ? ` ${peso(released - s)} goes back to your savings with SAS when it is approved.` : ''}`, confirm: 'Send', tone: 'primary' }))) return;
+    if (!(await confirmAsk({ title: 'Send the liquidation to SAS?', body: `${title.trim()}: spent ${peso(s)} of ${peso(released)} released (${itemsPayload(items).length} item${itemsPayload(items).length === 1 ? '' : 's'}), with ${files.length} file${files.length > 1 ? 's' : ''}.${released > s ? ` ${peso(released - s)} goes back to your savings when it is approved.` : ''}`, confirm: 'Send', tone: 'primary' }))) return;
     setBusy(true); setErr('');
     try {
       const paths: string[] = [];
