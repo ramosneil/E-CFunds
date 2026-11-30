@@ -405,3 +405,6 @@ Newest last. Each session adds one entry at the end: what was done, decisions, w
   10 logos from the old folder (verified). Courses, school year and the student list are still to be set up by SAS.
 - **2026-11-30 courses re-added** (Neil): the 4 courses and 8 course → org links from migration `course_memberships`
   (BSIT: PADC, LSC · BEED: YMO, LSC · BSBA OM: JOES, LSC · BSBA FM: JFMS, LSC; SSG is school-wide).
+- **2026-11-30 school year opened** (Neil): 2026-2027 (current), 1st sem 2026-08-01 → 2026-12-31 (current), 2nd sem
+  2027-01-01 → 2027-05-31, the New school year form's default dates, inserted as Neil's SAS account. Dates can be changed
+  in School year → Edit dates. Still to do in the app: student list, SSG governor and auditor names.
