@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Megaphone, MessagesSquare, MoreVertical, Search, SendHorizontal, Trash2 } from 'lucide-react';
+import { ArrowLeft, Megaphone, MessagesSquare, MoreVertical, Search, SendHorizontal, SmilePlus, Trash2 } from 'lucide-react';
 import { useAuth } from '../lib/auth';
 import { useEntities, useTreasurers } from '../lib/data';
 import { supabase, errorText } from '../lib/supabase';
-import { useBroadcastReads, useMessages, useSenderNames, useUnread, type Message } from '../lib/messages';
+import { REACTIONS, useBroadcastReads, useMessages, useReactions, useSenderNames, useUnread, type Message, type Reaction } from '../lib/messages';
 import { Alert, EntityLogo, Spinner } from '../components/ui';
 import { AnnounceSheet } from '../components/AnnounceSheet';
 import { confirmAsk } from '../lib/confirm';
@@ -145,6 +145,13 @@ function Thread({ scope, title, subtitle, logo, back, includeBroadcasts }: {
   const msgs = useMessages();
   const names = useSenderNames(admin);
   const reads = useBroadcastReads(true);
+  const reactions = useReactions();
+  const [picking, setPicking] = useState<number | null>(null);   // message whose reaction picker is open
+  const byMessage = useMemo(() => {
+    const m = new Map<number, Reaction[]>();
+    for (const r of reactions.data ?? []) m.set(r.message_id, [...(m.get(r.message_id) ?? []), r]);
+    return m;
+  }, [reactions.data]);
   const [body, setBody] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
@@ -193,6 +200,16 @@ function Thread({ scope, title, subtitle, logo, back, includeBroadcasts }: {
     if (error) setErr(errorText(error));
     void qc.invalidateQueries({ queryKey: ['messages'] });
   }
+  /** Migration 57: one reaction each; the same one again removes it. */
+  async function react(m: Message, emoji: string) {
+    setPicking(null);
+    const { error } = await supabase.rpc('react_message', { p_message_id: m.id, p_emoji: emoji });
+    if (error) setErr(errorText(error));
+    void qc.invalidateQueries({ queryKey: ['message-reactions'] });
+  }
+  // Treasurers can't read other people's names: in their own chat the other side is SAS; on a broadcast it may be anyone.
+  const personName = (id: string, m: Message) => (id === me ? 'You' : admin ? names.data?.names.get(id) ?? 'Treasurer'
+    : m.entity_id === null ? 'another treasurer or SAS' : 'SAS');
   async function removeThread() {
     if (scope === 'all') return;
     const sure = await confirmAsk({ title: `Delete the ${title} conversation?`, body: 'Every message disappears for both sides. This cannot be undone.', confirm: 'Delete conversation', tone: 'bad' });
@@ -222,7 +239,7 @@ function Thread({ scope, title, subtitle, logo, back, includeBroadcasts }: {
 
       <div className="flex-1 min-h-0 overflow-y-auto px-4 py-4 space-y-2" aria-live="polite">
         {!list.length && <p className="text-center text-muted text-[14px] mt-10">No messages yet. Say hello.</p>}
-        {list.map((m) => {
+        {list.map((m, idx) => {
           const mine = m.sender_id === me;
           const d = day.format(new Date(m.created_at));
           const sep = d !== lastDay ? (lastDay = d) : null;
@@ -232,7 +249,7 @@ function Thread({ scope, title, subtitle, logo, back, includeBroadcasts }: {
           return (
             <div key={m.id}>
               {sep && <p className="text-center text-[12px] text-muted my-3">{sep}</p>}
-              <div className={`group flex items-center gap-1 ${mine ? 'justify-end' : 'justify-start'}`}>
+              <div className={`group relative flex items-center gap-1 ${mine ? 'justify-end' : 'justify-start'}`}>
                 {/* Delete: a finger-sized button beside your own message (and beside broadcasts, for SAS); it asks first. */}
                 {(mine || (admin && m.entity_id === null)) && (
                   <button onClick={() => remove(m)} aria-label={m.entity_id === null ? 'Delete this broadcast' : 'Delete this message'} title="Delete"
@@ -240,7 +257,18 @@ function Thread({ scope, title, subtitle, logo, back, includeBroadcasts }: {
                     <MoreVertical className="size-5" aria-hidden />
                   </button>
                 )}
-                <div className={`max-w-[80%] sm:max-w-[70%] rounded-[18px] px-4 py-2.5 ${
+                {/* React: a finger-sized smiley beside every message; opens the 6 reactions. */}
+                <div className={`shrink-0 ${mine ? 'order-first' : 'order-last'}`}>
+                  <button onClick={() => setPicking(picking === m.id ? null : m.id)} aria-label="React to this message" title="React"
+                    aria-expanded={picking === m.id} aria-haspopup="true"
+                    className="size-11 grid place-items-center rounded-full text-muted hover:text-ink hover:bg-surface2 cursor-pointer">
+                    <SmilePlus className="size-5" aria-hidden />
+                  </button>
+                  {picking === m.id && <ReactionPicker mine={byMessage.get(m.id)?.find((r) => r.profile_id === me)?.emoji}
+                    side={mine ? 'right' : 'left'} below={idx === 0} onPick={(e) => void react(m, e)} onClose={() => setPicking(null)} />}
+                </div>
+                <div className={`max-w-[80%] sm:max-w-[70%] flex flex-col ${mine ? 'items-end' : 'items-start'}`}>
+                <div className={`max-w-full rounded-[18px] px-4 py-2.5 ${
                   broadcastHere
                     ? `border-l-4 border-gold ${mine ? 'bg-gold-soft text-ink rounded-br-[6px]' : 'bg-gold-soft rounded-bl-[6px]'}`
                     : mine ? 'bg-primary text-on-primary rounded-br-[6px]' : 'bg-surface2 rounded-bl-[6px]'}`}>
@@ -253,6 +281,8 @@ function Thread({ scope, title, subtitle, logo, back, includeBroadcasts }: {
                     {mine && m.entity_id !== null && <span>· {m.read_at ? 'Seen' : 'Sent'}</span>}
                     {readBy !== null && <span>· Read by {readBy} of {names.data?.treasurers ?? '…'}</span>}
                   </p>
+                </div>
+                <ReactionChips list={byMessage.get(m.id) ?? []} me={me} name={(id) => personName(id, m)} onToggle={(e) => void react(m, e)} />
                 </div>
               </div>
             </div>
@@ -274,5 +304,52 @@ function Thread({ scope, title, subtitle, logo, back, includeBroadcasts }: {
         </button>
       </div>
     </>
+  );
+}
+
+/** The 6 reactions in a small bar next to the smiley button. Esc or a tap outside closes it. */
+function ReactionPicker({ mine, side, below, onPick, onClose }: { mine?: string; side: 'left' | 'right'; below?: boolean; onPick: (e: string) => void; onClose: () => void }) {
+  const first = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    first.current?.focus();
+    const esc = (e: globalThis.KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', esc);
+    return () => window.removeEventListener('keydown', esc);
+  }, [onClose]);
+  return (
+    <>
+      <button aria-label="Close reactions" tabIndex={-1} onClick={onClose} className="fixed inset-0 z-30 cursor-default" />
+      <div role="menu" aria-label="Reactions"
+        className={`absolute ${below ? 'top-full mt-1' : 'bottom-full mb-1'} z-40 flex gap-0.5 rounded-full bg-surface border border-line shadow-xl p-1 ${side === 'right' ? 'right-0' : 'left-0'}`}>
+        {REACTIONS.map(([e, label], i) => (
+          <button key={e} ref={i === 0 ? first : undefined} role="menuitem" onClick={() => onPick(e)}
+            aria-label={mine === e ? `Remove your ${label} reaction` : `React ${label}`} title={label}
+            className={`size-11 grid place-items-center rounded-full text-[22px] leading-none cursor-pointer transition hover:bg-surface2 hover:scale-110 ${mine === e ? 'bg-primary-soft ring-2 ring-primary' : ''}`}>
+            <span aria-hidden>{e}</span>
+          </button>
+        ))}
+      </div>
+    </>
+  );
+}
+
+/** Reactions under a message: one chip per emoji with its count; yours is outlined and tapping it removes it. */
+function ReactionChips({ list, me, name, onToggle }: { list: Reaction[]; me?: string; name: (id: string) => string; onToggle: (e: string) => void }) {
+  if (!list.length) return null;
+  const groups = REACTIONS.map(([e, label]) => ({ e, label, who: list.filter((r) => r.emoji === e) })).filter((g) => g.who.length);
+  return (
+    <div className="-mt-1.5 flex flex-wrap gap-1 relative z-10">
+      {groups.map((g) => {
+        const minePick = g.who.some((r) => r.profile_id === me);
+        const people = g.who.map((r) => name(r.profile_id)).join(', ');
+        return (
+          <button key={g.e} onClick={() => onToggle(g.e)} title={`${g.label}: ${people}`}
+            aria-label={`${g.label} by ${people}.${minePick ? ' Tap to remove yours.' : ' Tap to react the same.'}`}
+            className={`inline-flex items-center gap-1 min-h-8 px-2 rounded-full border text-[13px] font-semibold bg-surface shadow-sm cursor-pointer hover:bg-surface2 ${minePick ? 'border-primary text-primary' : 'border-line text-muted'}`}>
+            <span aria-hidden className="text-[15px] leading-none">{g.e}</span>{g.who.length > 1 && <span>{g.who.length}</span>}
+          </button>
+        );
+      })}
+    </div>
   );
 }

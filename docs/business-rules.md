@@ -425,3 +425,10 @@ None. Both §10 questions were answered in session 3 and moved to §8.
   Remove all / Show removed → Put back / Hide; 10 per box with "Show more". SAS's removals don't touch the treasurer's
   list (migration 54). On computers the two boxes sit side by side (Remittances left, Resolution requests right);
   on phones they stack.
+
+## Message reactions (Neil, 2026-11-30; migration 57)
+- SAS and treasurers can react to any message in their conversations (including broadcasts) with 👍 ❤️ 😂 😮 😢 🙏:
+  the smiley button beside a message opens the six. One reaction per person per message: another replaces it, the same
+  again removes it; tapping a reaction chip under a message reacts the same (or removes yours).
+- No notification is sent. Treasurers see "You", "SAS", or on broadcasts "another treasurer or SAS"; SAS sees names.
+

@@ -33,6 +33,21 @@ export function useBroadcastReads(enabled = true) {
   });
 }
 
+/** Migration 57: the 6 reactions (same order everywhere) and every reaction on messages this person can read. */
+export const REACTIONS: [string, string][] = [['👍', 'Like'], ['❤️', 'Love'], ['😂', 'Haha'], ['😮', 'Wow'], ['😢', 'Sad'], ['🙏', 'Thanks']];
+export type Reaction = { message_id: number; profile_id: string; emoji: string };
+
+export function useReactions(enabled = true) {
+  return useQuery({
+    queryKey: ['message-reactions'],
+    enabled,
+    queryFn: async () => {
+      const { fetchAll } = await import('./fetchAll');
+      return fetchAll<Reaction>((from, to) => supabase.from('message_reactions').select('message_id, profile_id, emoji').order('created_at').range(from, to));
+    },
+  });
+}
+
 /** Names of people in conversations (admin can read all profiles; treasurers only see "SAS"). */
 export function useSenderNames(enabled: boolean) {
   return useQuery({
@@ -83,6 +98,9 @@ export function useMessagesRealtime() {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, () => {
         void qc.invalidateQueries({ queryKey: ['messages'] });
         void qc.invalidateQueries({ queryKey: ['broadcast-reads'] });
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'message_reactions' }, () => {
+        void qc.invalidateQueries({ queryKey: ['message-reactions'] });
       })
       .subscribe();
     return () => { void supabase.removeChannel(ch); };

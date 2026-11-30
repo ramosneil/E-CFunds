@@ -421,4 +421,7 @@ Newest last. Each session adds one entry at the end: what was done, decisions, w
 - **2026-11-30 phone text fixes** (Neil): the bell panel sets its own text colour (`text-ink`), so titles no longer
   inherit the dark phone top bar's white (invisible in light mode); the waiting page's "Signed in as" email is white in
   the dark phone header and `text-ink` on computers. Checked light/dark, phone/desktop on sample data.
+- **2026-11-30 message reactions** (Neil; migration 57): smiley button beside every message opens 👍 ❤️ 😂 😮 😢 🙏; one
+  reaction each, chips under the bubble with counts, live updates, no notifications. Checked on a temporary preview page
+  with sample data (light/dark, phone/desktop; picker fits on phones, opens below the top message). Preview page deleted.
 

@@ -70,6 +70,11 @@ export type Database = {
         };
         Insert: never; Update: never; Relationships: [];
       };
+      // Migration 57: one reaction per person per message (written only through react_message).
+      message_reactions: {
+        Row: { message_id: number; profile_id: string; emoji: string; created_at: string };
+        Insert: never; Update: never; Relationships: [];
+      };
       broadcast_reads: {
         Row: { message_id: number; profile_id: string; read_at: string };
         Insert: never; Update: never; Relationships: [];
@@ -292,6 +297,8 @@ export type Database = {
       hide_requests: { Args: { p_ids: number[]; p_hide: boolean }; Returns: number };
       /** Migration 55: SAS turns automatic sign-up approval on/off; turning it on approves waiting matching students (returns how many). */
       set_signup_auto_approve: { Args: { p_on: boolean }; Returns: number };
+      /** Migration 57: react to a message (same emoji again or null removes yours); returns the reaction now set. */
+      react_message: { Args: { p_message_id: number; p_emoji?: string | null }; Returns: string | null };
       signup_checks_for: { Args: { p_profile: string }; Returns: SignupChecks | null };
       /** Migration 48: ids of orgs/clubs that already have an approved treasurer (sign-up list hides them). */
       entities_with_treasurer: { Args: Record<string, never>; Returns: number[] };

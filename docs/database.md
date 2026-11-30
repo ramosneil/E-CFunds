@@ -294,3 +294,13 @@ prevents two approvals racing past a limit.
   the same org → pending + SAS notice; wrong name → pending; switch off → pending, on → approved; one treasurer per org;
   ledger unchanged.
 
+## Message reactions (migration 57 `message_reactions`, 2026-11-30)
+- `public.message_reactions (message_id → messages on delete cascade, profile_id → profiles, emoji, created_at)`, primary
+  key (message, person) = one reaction each. Emoji limited to 👍 ❤️ 😂 😮 😢 🙏. RLS: readable when the message is readable
+  (the subquery runs under the reader's messages RLS); no direct writes. In the realtime publication.
+- `react_message(message, emoji)`: approved SAS or treasurer, message in their conversations (admin any; treasurer own
+  org or broadcasts); same emoji again / null removes, another replaces. No notifications.
+- Rehearsed (rolled back): like → change → same again removes → react again; broadcast ok; other org refused; bad emoji
+  refused; direct insert refused; treasurer of another org sees only broadcast reactions; pending account refused; SAS
+  sees all; deleting a message removes its reactions.
+
