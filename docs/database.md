@@ -258,3 +258,9 @@ prevents two approvals racing past a limit.
 - Rehearsed (22 checks, rolled back): auto-approve; wrong name, old school year, unreadable → pending; auto off →
   matched but pending; treasurer reject needs a reason, approve works; other club's treasurer can't see/approve/read
   the COR; a student can't list sign-ups or read another's COR; missing/other person's COR refused. No new advisor findings.
+
+## Treasurer hides finished requests (migration 53 `treasurer_hide_requests`, 2026-11-30)
+- `fund_requests.treasurer_hidden_at` (null = shown). `hide_requests(ids[], hide)` (treasurer of that org/club only):
+  hides or shows back FINISHED requests (not pending; an approved resolution only after its liquidation is approved);
+  returns how many changed. View only: SAS Approvals, reports, Insights and the ledger ignore it. Rehearsed (rolled
+  back): hide/again/show, open + other org's request refused, hide-all = own finished only, ledger unchanged, student refused.

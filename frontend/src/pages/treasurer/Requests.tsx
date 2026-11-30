@@ -1,14 +1,14 @@
 import { useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { FileText, Paperclip, Plus, Receipt, RotateCcw, Signature, X } from 'lucide-react';
+import { ChevronDown, FileText, Landmark, Paperclip, Plus, Receipt, RotateCcw, Signature, Undo2, X } from 'lucide-react';
 import { useFocusFromParam } from '../../lib/focus';
 import { useAuth } from '../../lib/auth';
 import { useCurrentYear, useEntityReport, useRequests } from '../../lib/data';
 import { supabase, errorText } from '../../lib/supabase';
 import { date, peso } from '../../lib/format';
 import type { Row } from '../../lib/database.types';
-import { Alert, Button, Card, Chip, Empty, Field, Input, PageHeader, SectionTitle, Sheet, Spinner } from '../../components/ui';
+import { Alert, Button, Card, Chip, Empty, Field, Input, PageHeader, Sheet, Spinner } from '../../components/ui';
 import { IfApproved, NoYear, RequestRow, Segmented } from '../../components/common';
 import { confirmAsk } from '../../lib/confirm';
 import { toast } from '../../lib/toast';
@@ -48,15 +48,22 @@ export function Requests() {
   if (year.isLoading) return <Spinner />;
   if (!year.data) return <><PageHeader title="Requests" /><NoYear /></>;
   const all = requests.data ?? [];
-  const waiting = all.filter((r) => r.status === 'pending');
-  const toLiquidate = all.filter((r) => r.kind === 'resolution' && r.status === 'approved' && r.liquidation_status !== 'approved');
-  const done = all.filter((r) => r.status !== 'pending' && !toLiquidate.includes(r));
+  const groups: [Kind, Req[]][] = [['remittance', all.filter((r) => r.kind === 'remittance')], ['resolution', all.filter((r) => r.kind !== 'remittance')]];
 
-  const fileButton = (r: Req) => r.attachment_path && (
-    <Button variant="soft" className="h-11 px-4 text-[14px]" onClick={() => view(r.attachment_path!)}>
-      <FileText className="size-4" aria-hidden />{r.kind === 'resolution' ? 'View resolution' : 'View proof'}
-    </Button>
-  );
+  /** Migration 53: removes finished requests from this list only (SAS, reports and the ledger keep them). */
+  async function hide(ids: number[], on: boolean) {
+    if (!ids.length) return;
+    const { error } = await supabase.rpc('hide_requests', { p_ids: ids, p_hide: on });
+    if (error) { setErr(errorText(error)); return; }
+    setErr('');
+    toast({ title: on ? (ids.length > 1 ? `${ids.length} requests removed from your list` : 'Removed from your list') : 'Back in your list',
+      body: on ? 'SAS and your reports still have them. Use “Show removed” to bring them back.' : undefined, tone: 'ok', silent: true });
+    void qc.invalidateQueries({ queryKey: ['requests'] });
+  }
+  const actions: BoxActions = {
+    view, cancel, hide, liquidate: setLiq,
+    fileAgain: (r) => { setAgain(r.kind === 'remittance' ? { amount: String(r.amount ?? ''), desc: r.description } : null); setParams({ new: r.kind === 'remittance' ? 'remittance' : 'resolution' }); },
+  };
 
   return (
     <>
@@ -65,72 +72,150 @@ export function Requests() {
       {err && <div className="mb-3"><Alert>{err}</Alert></div>}
       {requests.isLoading ? <Spinner /> : all.length ? (
         <div className="space-y-4">
-          {toLiquidate.length > 0 && (
-            <Card>
-              <SectionTitle>Liquidate · {toLiquidate.length}</SectionTitle>
-              <p className="text-[13px] text-muted -mt-1 mb-2">After the activity, attach the receipts and report and type how much was spent. Unspent cash goes back to your savings.</p>
-              <div className="divide-y divide-line">
-                {toLiquidate.map((r) => (
-                  <div key={r.id} data-focus={`req-${r.id}`}>
-                    <RequestRow r={r} />
-                    <div className="pl-14 pb-3 space-y-2">
-                      <LiquidationLine r={r} />
-                      <div className="flex flex-wrap gap-2">
-                        {r.liquidation_status !== 'submitted' && <Button className="h-11 px-4 text-[14px]" onClick={() => setLiq(r)}>
-                          {r.liquidation_status === 'returned' ? 'Fix and send again' : 'Liquidate'}</Button>}
-                        {fileButton(r)}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </Card>
-          )}
-          {waiting.length > 0 && (
-            <Card>
-              <SectionTitle>Waiting for SAS · {waiting.length}</SectionTitle>
-              <div className="divide-y divide-line">
-                {waiting.map((r) => (
-                  <div key={r.id} data-focus={`req-${r.id}`}>
-                    <RequestRow r={r} />
-                    <div className="pl-14 pb-3 flex flex-wrap gap-2">
-                      {fileButton(r)}
-                      <button type="button" onClick={() => cancel(r.id)}
-                        className="inline-flex items-center h-11 px-4 rounded-[14px] border border-line text-bad font-semibold text-[14px] hover:bg-bad-soft transition cursor-pointer">Cancel request</button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </Card>
-          )}
-          {done.length > 0 && (
-            <Card>
-              <SectionTitle>Done</SectionTitle>
-              <div className="divide-y divide-line">
-                {done.map((r) => (
-                  <div key={r.id} data-focus={`req-${r.id}`}>
-                    <RequestRow r={r} />
-                    {r.remarks && <p className="text-[13px] text-muted -mt-1 mb-2 pl-14">SAS: {r.remarks}</p>}
-                    {r.kind === 'resolution' && r.liquidation_status === 'approved' && <div className="pl-14 mb-2"><LiquidationLine r={r} /></div>}
-                    {r.status === 'rejected' && (r.kind === 'remittance' || r.kind === 'resolution') && (
-                      <div className="pl-14 pb-3">
-                        <Button variant="soft" className="h-11 px-4 text-[14px]" onClick={() => {
-                          setAgain(r.kind === 'remittance' ? { amount: String(r.amount ?? ''), desc: r.description } : null);
-                          setParams({ new: r.kind });
-                        }}><RotateCcw className="size-4" aria-hidden />File again</Button>
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </Card>
-          )}
+          {groups.map(([k, list]) => <KindBox key={k} kind={k} list={list} a={actions} />)}
         </div>
       ) : <Card><Empty icon={<Receipt className="size-6" />} title="No requests yet">Remit cash to SAS, or send a resolution request with the signed resolution file.</Empty></Card>}
       {newKind && <NewRequest key={newKind + (again ? ':again' : '')} initial={newKind} again={again} entityId={entityId} yearId={year.data.id}
         onClose={() => { setAgain(null); setParams({}); }} />}
       {liq && <LiquidateResolution r={liq} entityId={entityId} onClose={() => setLiq(null)} />}
     </>
+  );
+}
+
+type BoxActions = {
+  view: (path: string) => void; cancel: (id: number) => void; hide: (ids: number[], on: boolean) => Promise<void>;
+  liquidate: (r: Req) => void; fileAgain: (r: Req) => void;
+};
+const needsLiquidation = (r: Req) => r.kind === 'resolution' && r.status === 'approved' && r.liquidation_status !== 'approved';
+/** Finished = SAS decided it (or it was cancelled) and, for an approved resolution, the liquidation is approved too. */
+const isFinished = (r: Req) => r.status !== 'pending' && !needsLiquidation(r);
+
+function useFolded(kind: Kind): [boolean, () => void] {
+  const key = `ecf:requests-folded:${kind}`;
+  const [folded, setFolded] = useState(() => { try { return localStorage.getItem(key) === '1'; } catch { return false; } });
+  return [folded, () => setFolded((f) => { try { localStorage.setItem(key, f ? '0' : '1'); } catch { /* private mode */ } return !f; })];
+}
+
+/** One box per kind (Neil, 2026-11-30): Remittances / Resolution requests, each with Hide (fold), Remove one, Remove all. */
+function KindBox({ kind, list, a }: { kind: Kind; list: Req[]; a: BoxActions }) {
+  const [folded, toggle] = useFolded(kind);
+  const [showRemoved, setShowRemoved] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const title = kind === 'remittance' ? 'Remittances' : 'Resolution requests';
+  const Icon = kind === 'remittance' ? Landmark : Signature;
+  const waiting = list.filter((r) => r.status === 'pending');
+  const toLiquidate = list.filter(needsLiquidation);
+  const done = list.filter((r) => isFinished(r) && !r.treasurer_hidden_at);
+  const removed = list.filter((r) => isFinished(r) && r.treasurer_hidden_at);
+  const shown = waiting.length + toLiquidate.length + done.length;
+  const bodyId = `requests-${kind}`;
+
+  async function removeAll() {
+    if (!(await confirmAsk({ title: `Remove ${done.length} finished ${kind === 'remittance' ? 'remittance' : 'resolution request'}${done.length > 1 ? 's' : ''} from your list?`,
+      body: 'They are not deleted: SAS, the Financial Report and Insights keep them, and you can bring them back with “Show removed”.', confirm: 'Remove all', tone: 'bad' }))) return;
+    setBusy(true); await a.hide(done.map((r) => r.id), true); setBusy(false);
+  }
+  const fileButton = (r: Req) => r.attachment_path && (
+    <Button variant="soft" className="h-11 px-4 text-[14px]" onClick={() => a.view(r.attachment_path!)}>
+      <FileText className="size-4" aria-hidden />{r.kind === 'resolution' ? 'View resolution' : 'View proof'}
+    </Button>
+  );
+  const sub = (t: string) => <p className="text-[12.5px] font-semibold uppercase tracking-wide text-muted pt-3 pb-1">{t}</p>;
+  const smallBtn = 'inline-flex items-center gap-1.5 h-11 px-4 rounded-[14px] border border-line font-semibold text-[14px] transition cursor-pointer disabled:opacity-60';
+
+  return (
+    <Card>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <h2 className="font-display text-[17px] font-bold flex items-center gap-2 min-w-0 flex-1">
+          <Icon className="size-5 text-muted shrink-0" aria-hidden /><span className="min-w-0">{title} <span className="whitespace-nowrap text-muted font-semibold text-[14px]">· {shown}</span></span>
+        </h2>
+        <button type="button" onClick={toggle} aria-expanded={!folded} aria-controls={bodyId} className={`${smallBtn} hover:bg-surface2`}>
+          <ChevronDown className={`size-4 transition-transform ${folded ? '-rotate-90' : ''}`} aria-hidden />{folded ? 'Show' : 'Hide'}
+        </button>
+      </div>
+      {folded ? (
+        <p className="text-[13px] text-muted mt-2">{[waiting.length && `${waiting.length} waiting for SAS`, toLiquidate.length && `${toLiquidate.length} to liquidate`, done.length && `${done.length} done`].filter(Boolean).join(' · ') || 'Nothing here.'}</p>
+      ) : (
+        <div id={bodyId}>
+          {!shown && <p className="text-[14px] text-muted py-4">{removed.length ? 'You removed everything here.' : kind === 'remittance' ? 'No remittances yet.' : 'No resolution requests yet.'}</p>}
+          {toLiquidate.length > 0 && <>
+            {sub(`To liquidate · ${toLiquidate.length}`)}
+            <p className="text-[13px] text-muted mb-1">After the activity, attach the receipts and report and type how much was spent. Unspent cash goes back to your savings.</p>
+            <div className="divide-y divide-line">
+              {toLiquidate.map((r) => (
+                <div key={r.id} data-focus={`req-${r.id}`}>
+                  <RequestRow r={r} />
+                  <div className="pl-14 pb-3 space-y-2">
+                    <LiquidationLine r={r} />
+                    <div className="flex flex-wrap gap-2">
+                      {r.liquidation_status !== 'submitted' && <Button className="h-11 px-4 text-[14px]" onClick={() => a.liquidate(r)}>
+                        {r.liquidation_status === 'returned' ? 'Fix and send again' : 'Liquidate'}</Button>}
+                      {fileButton(r)}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </>}
+          {waiting.length > 0 && <>
+            {sub(`Waiting for SAS · ${waiting.length}`)}
+            <div className="divide-y divide-line">
+              {waiting.map((r) => (
+                <div key={r.id} data-focus={`req-${r.id}`}>
+                  <RequestRow r={r} />
+                  <div className="pl-14 pb-3 flex flex-wrap gap-2">
+                    {fileButton(r)}
+                    <button type="button" onClick={() => a.cancel(r.id)} className={`${smallBtn} text-bad hover:bg-bad-soft`}>Cancel request</button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </>}
+          {done.length > 0 && <>
+            <div className="flex items-center justify-between gap-3 pt-2">
+              <p className="text-[12.5px] font-semibold uppercase tracking-wide text-muted">Done · {done.length}</p>
+              <button type="button" disabled={busy} onClick={removeAll} className={`${smallBtn} text-bad hover:bg-bad-soft`}>
+                <X className="size-4" aria-hidden />Remove all
+              </button>
+            </div>
+            <div className="divide-y divide-line">
+              {done.map((r) => <DoneRow key={r.id} r={r} a={a} />)}
+            </div>
+          </>}
+          {removed.length > 0 && (
+            <div className="mt-3 pt-3 border-t border-line">
+              <button type="button" onClick={() => setShowRemoved((v) => !v)} aria-expanded={showRemoved}
+                className="inline-flex items-center gap-1.5 min-h-11 text-[14px] font-semibold text-muted hover:text-ink cursor-pointer">
+                <ChevronDown className={`size-4 transition-transform ${showRemoved ? '' : '-rotate-90'}`} aria-hidden />
+                {showRemoved ? 'Hide removed' : 'Show removed'} · {removed.length}
+              </button>
+              {showRemoved && <div className="divide-y divide-line opacity-80">{removed.map((r) => <DoneRow key={r.id} r={r} a={a} removed />)}</div>}
+            </div>
+          )}
+        </div>
+      )}
+    </Card>
+  );
+}
+
+function DoneRow({ r, a, removed }: { r: Req; a: BoxActions; removed?: boolean }) {
+  const [busy, setBusy] = useState(false);
+  async function go() { setBusy(true); await a.hide([r.id], !removed); setBusy(false); }
+  return (
+    <div data-focus={`req-${r.id}`}>
+      <RequestRow r={r} />
+      {r.remarks && <p className="text-[13px] text-muted -mt-1 mb-2 pl-14">SAS: {r.remarks}</p>}
+      {r.kind === 'resolution' && r.liquidation_status === 'approved' && <div className="pl-14 mb-2"><LiquidationLine r={r} /></div>}
+      <div className="pl-14 pb-3 flex flex-wrap gap-2">
+        {!removed && r.status === 'rejected' && (
+          <Button variant="soft" className="h-11 px-4 text-[14px]" onClick={() => a.fileAgain(r)}><RotateCcw className="size-4" aria-hidden />File again</Button>
+        )}
+        <button type="button" disabled={busy} onClick={go} aria-label={`${removed ? 'Put back' : 'Remove'}: ${r.kind === 'remittance' ? 'remittance' : 'resolution request'} ${peso(r.amount ?? 0)}, ${date(r.filed_at)}`}
+          className={`inline-flex items-center gap-1.5 h-11 px-4 rounded-[14px] border border-line font-semibold text-[14px] transition cursor-pointer disabled:opacity-60 ${removed ? 'hover:bg-surface2' : 'text-bad hover:bg-bad-soft'}`}>
+          {removed ? <><Undo2 className="size-4" aria-hidden />Put back</> : <><X className="size-4" aria-hidden />Remove</>}
+        </button>
+      </div>
+    </div>
   );
 }
 

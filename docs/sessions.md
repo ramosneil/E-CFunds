@@ -387,3 +387,6 @@ Newest last. Each session adds one entry at the end: what was done, decisions, w
 - **2026-11-30 landing page steps play by themselves** (Neil): removed the Pause/Play button on "One semester at a club";
   the steps advance every 5 s, a picked step restarts the timer, keyboard focus holds it, reduce-motion stays still.
 - **2026-11-30 Approvals: "Recently decided" → "Recent transactions"** (Neil; empty text "No transactions yet.").
+- **2026-11-30 treasurer Requests boxes** (Neil): separate Remittances and Resolution requests boxes; Remove one / Remove all
+  (finished only, own list only — migration 53, nothing deleted), Show removed → Put back, Hide/Show folds a box. Rehearsed;
+  preview screenshots 375 + 1366, light + dark, no overflow; buttons tested in the preview.

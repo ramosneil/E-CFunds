@@ -101,6 +101,7 @@ export type Database = {
           liquidation_spent: number | null; liquidation_remarks: string | null; liquidation_submitted_at: string | null;
           liquidated_at: string | null; liquidated_by: string | null;
           activity_title: string | null;   // migration 44: liquidation activity name
+          treasurer_hidden_at: string | null;   // migration 53: removed from the treasurer's own Requests list
         };
         Insert: never; Update: never; Relationships: [];
       };
@@ -286,6 +287,8 @@ export type Database = {
       club_signups: { Args: Record<string, never>; Returns: ClubSignup[] };
       club_review_signup: { Args: { p_profile: string; p_approve: boolean; p_remarks?: string }; Returns: undefined };
       set_auto_approve: { Args: { p_entity_id: number; p_on: boolean }; Returns: undefined };
+      /** Migration 53: treasurer removes (or puts back) finished requests in their own list; returns how many changed. */
+      hide_requests: { Args: { p_ids: number[]; p_hide: boolean }; Returns: number };
       signup_checks_for: { Args: { p_profile: string }; Returns: SignupChecks | null };
       /** Migration 48: ids of orgs/clubs that already have an approved treasurer (sign-up list hides them). */
       entities_with_treasurer: { Args: Record<string, never>; Returns: number[] };

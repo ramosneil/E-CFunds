@@ -401,3 +401,9 @@ None. Both §10 questions were answered in session 3 and moved to §8.
   (anyone, as before) approves or rejects; rejecting needs a reason.
 - Who sees a COR: the student, SAS, and the treasurer of the club the student picked. A student never sees another
   student's name from the list.
+
+## Treasurer Requests page: boxes, remove, hide (Neil, 2026-11-30; migration 53)
+- Two boxes: **Remittances** and **Resolution requests**, each with To liquidate / Waiting for SAS / Done.
+- **Remove** (one) and **Remove all** (the box's Done list) take finished requests off the treasurer's own list only;
+  nothing is deleted (SAS, Financial Report, Insights and the ledger keep them). **Show removed** → **Put back**.
+- **Hide / Show** folds a box (remembered on that device).
