@@ -400,3 +400,6 @@ Newest last. Each session adds one entry at the end: what was done, decisions, w
   push devices, chat usage, 22 sign-ins; files in receipts/logos/cor removed through the Storage API (one-time
   `reset-files` function, now a 410 stub). Append-only triggers were switched off only inside the reset and are back on.
   No backup (Neil's choice). Next: SAS opens the school year, adds courses, orgs/clubs and the student list.
+- **2026-11-30 orgs & clubs re-added** (Neil): after the reset, `seed/phase4_old_system_data.sql` loaded again (10 orgs/clubs
+  with the old-system dues, accredited list + history; self-checks passed) and `scripts/phase4-upload-logos.mjs` uploaded the
+  10 logos from the old folder (verified). Courses, school year and the student list are still to be set up by SAS.
