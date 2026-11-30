@@ -73,8 +73,6 @@ export function SignIn() {
 
   return (
     <AuthLayout tab="login" title="Welcome back" sub="Use your email, or your Student ID once SAS has approved you.">
-      <GoogleButton onClick={() => googleSignIn(setErr)} />
-      <Divider label="or with email or Student ID" />
       <form onSubmit={submit} className="space-y-4">
         <Field label="Email or Student ID">
           <Input autoComplete="username" autoCapitalize="none" spellCheck={false} required value={email} onChange={(e) => setEmail(e.target.value)} />
@@ -88,6 +86,9 @@ export function SignIn() {
         <Link to="/forgot" className="text-primary font-semibold">Forgot password?</Link>
         <Link to="/register" className="text-primary font-semibold">Create an account</Link>
       </div>
+      <Divider label="or" />
+      <GoogleButton label="Sign in with Google" onClick={() => googleSignIn(setErr)} />
+      <p className="text-[12.5px] text-muted text-center mt-2">Optional, if you signed up with your Google account.</p>
       <AndroidAppLink />
       <IphoneAppHint />
     </AuthLayout>
@@ -129,10 +130,7 @@ export function Register() {
   );
 
   return (
-    <AuthLayout tab="register" title="Create your account" sub="For students and treasurers. SAS approves every account.">
-      <GoogleButton onClick={() => googleSignIn(setErr)} />
-      <p className="text-[12.5px] text-muted text-center mt-2">With Google you'll agree to the Terms on the next screen.</p>
-      <Divider label="or with email" />
+    <AuthLayout tab="register" title="Create your account" sub="For students and treasurers. Your COR is checked against the SAS student list.">
       <form onSubmit={submit} className="space-y-4">
         <Field label="Full name"><Input autoComplete="name" required value={name} onChange={(e) => setName(e.target.value)} /></Field>
         <Field label="Email"><Input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
@@ -144,6 +142,9 @@ export function Register() {
         {err && <Alert>{err}</Alert>}
         <Button type="submit" busy={busy} disabled={!agree || !meetsRules(password)} className="w-full h-[54px]">Create account</Button>
       </form>
+      <Divider label="or" />
+      <GoogleButton label="Sign up with Google" onClick={() => googleSignIn(setErr)} />
+      <p className="text-[12.5px] text-muted text-center mt-2">Optional. With Google you'll agree to the Terms on the next screen.</p>
       <p className="mt-5 text-center text-[14px] text-muted">Already have one? <Link to="/login" className="text-primary font-semibold">Sign in</Link></p>
     </AuthLayout>
   );

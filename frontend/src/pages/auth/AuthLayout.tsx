@@ -136,7 +136,8 @@ export function Brand({ light, compact }: { light?: boolean; compact?: boolean }
   );
 }
 
-export function GoogleButton({ onClick, busy }: { onClick: () => void; busy?: boolean }) {
+/** Google sign-in is optional (Neil, 2026-12-01): shown under the email form, after an "or" divider. */
+export function GoogleButton({ onClick, busy, label = 'Continue with Google' }: { onClick: () => void; busy?: boolean; label?: string }) {
   return (
     <button type="button" onClick={onClick} disabled={busy}
       className="w-full h-12 rounded-[14px] border border-line bg-surface hover:bg-surface2 font-semibold flex items-center justify-center gap-3 cursor-pointer disabled:opacity-50">
@@ -146,7 +147,7 @@ export function GoogleButton({ onClick, busy }: { onClick: () => void; busy?: bo
         <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z" />
         <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z" />
       </svg>
-      Continue with Google
+      {label}
     </button>
   );
 }

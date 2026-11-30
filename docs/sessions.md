@@ -428,4 +428,7 @@ Newest last. Each session adds one entry at the end: what was done, decisions, w
   picked club's member list; otherwise the club treasurer approves (which adds them). Club switch shown again on
   Sign-ups; checks show ✗ "Not in the club's member list yet"; chip "COR matches". Manual updated (Steps 1.5, 1.6, 2.5,
   3.12) and saved as `Documents\E-CFunds User Manual (updated).docx` (the original was open in Word).
+- **2026-12-01 Google sign-in optional** (Neil): Sign in and Create account show the email form first; "Sign in with
+  Google" / "Sign up with Google" sit below it after an "or" divider, with an "Optional" note. Create account subtitle
+  now says the COR is checked against the SAS student list. Checked light/dark, phone/desktop.
 
