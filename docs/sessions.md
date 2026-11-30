@@ -394,3 +394,9 @@ Newest last. Each session adds one entry at the end: what was done, decisions, w
   treasurer Requests page and SAS Approvals → Recent transactions (below the queue); boxes side by side from 1024px.
   Migration 54 (`admin_hidden_at`, SAS branch in `hide_requests`), rehearsed. Preview: 375 + 1366, light + dark, no
   overflow; SAS Remove / Remove all / Show more / Put back tested.
+- **2026-11-30 reset for deployment** (Neil): every test record and account cleared on the live database. Kept: Neil's SAS
+  account and `report_settings` (school letterhead; SSG names emptied). Cleared: orgs/clubs, courses, school year,
+  semesters, signers, student list, payments/ledger, requests, budgets, receipts, messages, notifications, activity log,
+  push devices, chat usage, 22 sign-ins; files in receipts/logos/cor removed through the Storage API (one-time
+  `reset-files` function, now a 410 stub). Append-only triggers were switched off only inside the reset and are back on.
+  No backup (Neil's choice). Next: SAS opens the school year, adds courses, orgs/clubs and the student list.
