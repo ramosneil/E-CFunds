@@ -403,3 +403,5 @@ Newest last. Each session adds one entry at the end: what was done, decisions, w
 - **2026-11-30 orgs & clubs re-added** (Neil): after the reset, `seed/phase4_old_system_data.sql` loaded again (10 orgs/clubs
   with the old-system dues, accredited list + history; self-checks passed) and `scripts/phase4-upload-logos.mjs` uploaded the
   10 logos from the old folder (verified). Courses, school year and the student list are still to be set up by SAS.
+- **2026-11-30 courses re-added** (Neil): the 4 courses and 8 course → org links from migration `course_memberships`
+  (BSIT: PADC, LSC · BEED: YMO, LSC · BSBA OM: JOES, LSC · BSBA FM: JFMS, LSC; SSG is school-wide).
