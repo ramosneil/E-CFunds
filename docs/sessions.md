@@ -424,4 +424,8 @@ Newest last. Each session adds one entry at the end: what was done, decisions, w
 - **2026-11-30 message reactions** (Neil; migration 57): smiley button beside every message opens 👍 ❤️ 😂 😮 😢 🙏; one
   reaction each, chips under the bubble with counts, live updates, no notifications. Checked on a temporary preview page
   with sample data (light/dark, phone/desktop; picker fits on phones, opens below the top message). Preview page deleted.
+- **2026-11-30 club list required** (Neil; migration 58): automatic approval of a student now also needs them on the
+  picked club's member list; otherwise the club treasurer approves (which adds them). Club switch shown again on
+  Sign-ups; checks show ✗ "Not in the club's member list yet"; chip "COR matches". Manual updated (Steps 1.5, 1.6, 2.5,
+  3.12) and saved as `Documents\E-CFunds User Manual (updated).docx` (the original was open in Word).
 

@@ -426,6 +426,13 @@ None. Both §10 questions were answered in session 3 and moved to §8.
   list (migration 54). On computers the two boxes sit side by side (Remittances left, Resolution requests right);
   on phones they stack.
 
+## Club member list required (Neil, 2026-11-30; migration 58) — replaces the student rule of migration 55
+- A student's account is approved automatically only when the COR matches SAS's student list **and** the student is
+  already on the **member list of the club they picked** (the club treasurer's Add member / Import), with SAS's switch and
+  the club's own switch on. The COR alone no longer makes anyone a club member.
+- Everyone else waits in the club treasurer's Members → Sign-ups (and SAS Approvals). The treasurer approving **adds**
+  the student to the club's member list. Treasurer sign-ups are unchanged (migration 56).
+
 ## Message reactions (Neil, 2026-11-30; migration 57)
 - SAS and treasurers can react to any message in their conversations (including broadcasts) with 👍 ❤️ 😂 😮 😢 🙏:
   the smiley button beside a message opens the six. One reaction per person per message: another replaces it, the same

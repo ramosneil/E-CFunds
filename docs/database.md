@@ -304,3 +304,9 @@ prevents two approvals racing past a limit.
   refused; direct insert refused; treasurer of another org sees only broadcast reactions; pending account refused; SAS
   sees all; deleting a message removes its reactions.
 
+## Club member list required (migration 58 `club_list_required`, 2026-11-30)
+- `private.auto_approve_student`: cor_ok **and** in_club **and** SAS switch **and** the club's `auto_approve` → approved
+  (no join_club any more: they are already in the list). `club_review_signup` still adds the student (join_club).
+- Rehearsed (rolled back): matching COR but not in the club list → pending + club treasurer told; in the list → approved;
+  club switch off → pending; the treasurer approving the first one → approved and added to the club list.
+

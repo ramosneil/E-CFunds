@@ -357,8 +357,8 @@ function AccountQueue() {
   );
 }
 
-/** Migrations 55/56: SAS's switch. On = students and treasurers whose COR matches the student list are approved right
- *  away (students join their club; a treasurer only if the org/club has none yet). Turning it on approves those waiting. */
+/** Migrations 55/56/58: SAS's switch. On = sign-ups whose COR matches the student list are approved right away (a
+ *  student only if on the club's member list; a treasurer only if the org/club has none yet). Turning it on approves those waiting. */
 function AutoApproveCard() {
   const qc = useQueryClient();
   const auto = useSignupAuto();
@@ -382,7 +382,7 @@ function AutoApproveCard() {
           <h2 id="sas-auto-label" className="font-semibold text-[16px]">Approve matching accounts automatically</h2>
           <p className="text-[13.5px] text-muted mt-1">
             When a sign-up’s COR matches the SAS student list (Student ID, name, this school year and semester), the account is approved
-            right away. Students are added to the club they picked. A treasurer is approved only if their org or club has no treasurer yet.
+            right away. A student must also be on their club’s member list; a treasurer’s org or club must have no treasurer yet.
           </p>
         </div>
         <Toggle on={on} onChange={set} labelledBy="sas-auto-label" disabled={saving || auto.isLoading} />

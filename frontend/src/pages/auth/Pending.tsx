@@ -71,7 +71,7 @@ export function Pending() {
       <div className="rounded-[20px] bg-warn-soft text-warn p-5 flex gap-3">
         <Clock className="size-6 shrink-0" aria-hidden />
         <p className="text-[14px]">{student
-          ? `When your COR matches the SAS student list, your account is approved right away. Otherwise your club treasurer${club ? ` (${club.short_name})` : ''} or the Office of Student Affairs checks it. This page updates once you’re approved.`
+          ? `When your COR matches the SAS student list and you’re on your club’s member list, your account is approved right away. Otherwise your club treasurer${club ? ` (${club.short_name})` : ''} or the Office of Student Affairs checks it. This page updates once you’re approved.`
           : 'When your COR matches the SAS student list and your org or club has no treasurer yet, your account is approved right away. Otherwise the Office of Student Affairs checks it. This page updates once you’re approved.'}</p>
       </div>
       <CorStatusBox onChecked={refreshProfile} />
@@ -118,7 +118,7 @@ function CorStatusBox({ onChecked }: { onChecked: () => void }) {
       </> : st === 'matched' ? (
         <p className="text-[13.5px] mt-1 flex gap-2"><CheckCircle2 className="size-5 text-ok shrink-0" aria-hidden />
           {treasurer ? 'Everything matches. Automatic approval is off or your org or club already has a treasurer, so SAS will check your account soon.'
-            : 'Everything matches. Automatic approval is off right now, so your club treasurer or SAS will approve you soon.'}</p>
+            : 'Your COR matches the SAS student list. You’re not on your club’s member list yet (or automatic approval is off), so your club treasurer or SAS will approve you soon.'}</p>
       ) : <>
         <p className="text-[13.5px] mt-1">{st === 'unreadable'
           ? `We couldn’t read your COR automatically, so ${who} will check it.`
@@ -205,7 +205,7 @@ function RequestForm({ initial, onDone, onCancel }: {
   const allClubs = (entities.data ?? []).filter((e) => e.is_active && e.category === 'club');
   return (
     <AuthLayout title="Tell us who you are"
-      sub="Your COR is checked against the SAS student list. If it matches, you’re approved right away.">
+      sub="Your COR is checked against the SAS student list (and, for students, your club’s member list).">
       <form onSubmit={submit} className="space-y-5">
         <fieldset>
           <legend className="text-[13px] font-semibold text-muted mb-2">I am a…</legend>
@@ -254,7 +254,7 @@ function RequestForm({ initial, onDone, onCancel }: {
           </Field>
         </div>
         {role === 'student' && <>
-          <Field label="Your club" hint="Every student joins one club. You’re added to its member list when your account is approved.">
+          <Field label="Your club" hint="Every student joins one club. If you’re already on its member list, you’re approved right away; otherwise its treasurer checks you.">
             <Select required value={clubId} onChange={(e) => setClubId(e.target.value)} disabled={entities.isLoading}>
               <option value="">{entities.isLoading ? 'Loading…' : 'Choose your club'}</option>
               {allClubs.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
