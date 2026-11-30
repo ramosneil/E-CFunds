@@ -66,7 +66,7 @@ function Panel({ notes, uid, onClose }: { notes: Note[]; uid: string; onClose: (
   };
   return (
     <div role="dialog" aria-label="Notifications"
-      className="fixed inset-x-3 top-[calc(env(safe-area-inset-top)+68px)] sm:absolute sm:inset-x-auto sm:right-0 sm:top-12 z-50 sm:w-[400px] max-h-[min(70vh,560px)] flex flex-col bg-surface border border-line rounded-[20px] shadow-2xl overflow-hidden">
+      className="fixed inset-x-3 top-[calc(env(safe-area-inset-top)+68px)] sm:absolute sm:inset-x-auto sm:right-0 sm:top-12 z-50 sm:w-[400px] max-h-[min(70vh,560px)] flex flex-col bg-surface text-ink border border-line rounded-[20px] shadow-2xl overflow-hidden">
       <div className="flex items-center gap-1 px-4 h-14 border-b border-line">
         <p className="font-display font-extrabold text-[17px] flex-1">Notifications</p>
         <button type="button" onClick={() => { setMuted(!muted); setM(!muted); if (muted) chime(); }}

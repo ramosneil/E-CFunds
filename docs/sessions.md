@@ -418,4 +418,7 @@ Newest last. Each session adds one entry at the end: what was done, decisions, w
 - **2026-11-30 treasurers auto-approved** (Neil; migration 56): a treasurer whose COR matches the student list is
   approved right away if their org/club has no treasurer yet; SAS switch renamed "Approve matching accounts
   automatically".
+- **2026-11-30 phone text fixes** (Neil): the bell panel sets its own text colour (`text-ink`), so titles no longer
+  inherit the dark phone top bar's white (invisible in light mode); the waiting page's "Signed in as" email is white in
+  the dark phone header and `text-ink` on computers. Checked light/dark, phone/desktop on sample data.
 

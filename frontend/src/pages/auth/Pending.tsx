@@ -67,7 +67,7 @@ export function Pending() {
   const club = entities.data?.find((e) => e.id === profile.requested_club_id);
   const student = asked === 'student';
   return (
-    <AuthLayout title="Waiting for approval" sub={<>Signed in as <b className="text-ink">{session?.user.email}</b></>}>
+    <AuthLayout title="Waiting for approval" sub={<>Signed in as <b className="text-white lg:text-ink">{session?.user.email}</b></>}>
       <div className="rounded-[20px] bg-warn-soft text-warn p-5 flex gap-3">
         <Clock className="size-6 shrink-0" aria-hidden />
         <p className="text-[14px]">{student
