@@ -270,3 +270,18 @@ prevents two approvals racing past a limit.
   decided request; treasurer → `treasurer_hidden_at` as in migration 53; anyone else refused. The two marks are
   independent. Rehearsed (rolled back): SAS hid all 30 decided, pending refused, treasurer marks untouched (and the
   reverse), ledger unchanged, student refused.
+
+## Automatic sign-up approval (migration 55 `auto_approve_signups`, 2026-11-30)
+- `report_settings.auto_approve_signups` (default true): SAS's switch. `public.set_signup_auto_approve(on)` (SAS only;
+  `where true` for pg_safeupdate) returns how many waiting students it approved when turned on.
+- `private.signup_checks` adds `sas_auto`; `in_club` now counts yearly clubs (memberships with no semester).
+  `private.cor_ok(checks)` = the COR checks without the club. `cor_status = 'matched'` now means cor_ok.
+- `private.auto_approve_student(profile)`: cor_ok and (SAS switch on, or in the club + club switch on) → approved as
+  student, then `private.join_club(student, club)` (Add member rules; a failure there never undoes the approval).
+  `club_review_signup` also calls join_club. `notify_new_membership` tells the treasurer and the student.
+- Treasurers: `set_my_request` needs a COR for both roles; `cor_begin` / `cor_result` accept treasurers (checks saved,
+  never approved automatically; SAS was told by `notify_account`).
+- Rehearsed (rolled back): matching student → approved + in club 7 + "fees" and decision notices; wrong name → pending;
+  matching treasurer → pending; switch off → pending, switch on → approved 1 + in club; student refused the switch;
+  ledger unchanged. No new advisor findings.
+

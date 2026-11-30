@@ -408,3 +408,11 @@ Newest last. Each session adds one entry at the end: what was done, decisions, w
 - **2026-11-30 school year opened** (Neil): 2026-2027 (current), 1st sem 2026-08-01 → 2026-12-31 (current), 2nd sem
   2027-01-01 → 2027-05-31, the New school year form's default dates, inserted as Neil's SAS account. Dates can be changed
   in School year → Edit dates. Still to do in the app: student list, SSG governor and auditor names.
+- **2026-11-30 user manual** (Neil): `Documents\E-CFunds User Manual.docx` (52 pages, 46 steps, computer + phone
+  screenshots with explanations). Screenshots from a local sample-data copy (frontend/demo, never committed, nothing sent
+  to the live system). Found: phone notification titles invisible in light mode (bell panel inherits the dark top bar's
+  white text) and the "Signed in as" email on the phone waiting page; both waiting for Neil.
+- **2026-11-30 automatic approval** (Neil; migration 55): students whose COR matches the SAS student list are approved
+  right away and added to their club; treasurers upload a COR too but SAS approves them; SAS switch on Approvals →
+  Accounts (default on). Screens checked on sample data (light/dark, phone/desktop).
+

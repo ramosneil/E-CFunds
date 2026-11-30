@@ -1,9 +1,11 @@
 // Student sign-ups with a club + COR (migration 52): the check list shown to the club treasurer, SAS and the student,
 // and the club treasurer's "Sign-ups" tab (auto-approve switch + waiting students to approve or reject).
+// Migration 55: SAS's own switch approves matching students automatically and adds them to their club; treasurers
+// upload a COR too (same checks, SAS approves them by hand).
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router';
-import { Check, FileText, UserCheck, X } from 'lucide-react';
+import { Check, FileText, Plus, UserCheck, X } from 'lucide-react';
 import { supabase, errorText } from '../lib/supabase';
 import { openPrivateFile } from '../lib/files';
 import { date } from '../lib/format';
@@ -15,7 +17,7 @@ import { Alert, Button, Card, Chip, Empty, Spinner } from './ui';
 const term = (n: number | null | undefined) => (n === 1 ? '1st semester' : n === 2 ? '2nd semester' : n === 3 ? 'Summer' : 'semester');
 
 /** One line per check: ✓ green / ✗ red, always with words (never colour alone). */
-export function CorChecks({ checks, read, status, compact }: { checks: SignupChecks | null; read: CorRead | null; status: CorStatus | null; compact?: boolean }) {
+export function CorChecks({ checks, read, status, compact, club = true }: { checks: SignupChecks | null; read: CorRead | null; status: CorStatus | null; compact?: boolean; club?: boolean }) {
   if (!status || status === 'checking' || !checks) {
     return <p className="text-[13.5px] text-muted">The COR hasn’t been checked yet.</p>;
   }
@@ -28,7 +30,6 @@ export function CorChecks({ checks, read, status, compact }: { checks: SignupChe
     [checks.name_matches, 'Name matches the list', read?.full_name ? `COR: ${read.full_name}${checks.list_name ? ` · List: ${checks.list_name}` : ''}` : undefined],
     [checks.current_term, `COR is for ${checks.school_year ?? 'this school year'}, ${term(checks.semester)}`,
       read?.school_year ? `COR: ${read.school_year}, ${term(read.semester)}` : undefined],
-    [checks.in_club, 'In the club’s member list this semester'],
   ];
   return (
     <ul className={compact ? 'space-y-1' : 'space-y-1.5'}>
@@ -41,7 +42,35 @@ export function CorChecks({ checks, read, status, compact }: { checks: SignupChe
           </span>
         </li>
       ))}
+      {club && (
+        <li className="flex gap-2 text-[13.5px]">
+          {checks.in_club ? <Check className="size-4 mt-0.5 shrink-0 text-ok" aria-label="Yes" /> : <Plus className="size-4 mt-0.5 shrink-0 text-muted" aria-hidden />}
+          <span className="min-w-0">{checks.in_club ? 'Already in the club’s member list' : 'Not in the club’s member list yet: added when approved'}</span>
+        </li>
+      )}
     </ul>
+  );
+}
+
+/** SAS's switch (migration 55): approve students automatically when the COR matches the student list. */
+export function useSignupAuto() {
+  return useQuery({
+    queryKey: ['report-settings', 'signup-auto'],
+    queryFn: async () => {
+      const { data, error } = await supabase.from('report_settings').select('auto_approve_signups').maybeSingle();
+      if (error) throw error;
+      return data?.auto_approve_signups ?? true;
+    },
+  });
+}
+
+/** An on/off switch (keyboard and screen reader friendly). */
+export function Toggle({ on, onChange, labelledBy, disabled }: { on: boolean; onChange: (v: boolean) => void; labelledBy: string; disabled?: boolean }) {
+  return (
+    <button type="button" role="switch" aria-checked={on} aria-labelledby={labelledBy} disabled={disabled} onClick={() => onChange(!on)}
+      className={`relative shrink-0 w-[52px] h-[32px] rounded-full transition cursor-pointer disabled:opacity-60 ${on ? 'bg-primary' : 'bg-muted/50'}`}>
+      <span className={`absolute top-[3px] size-[26px] rounded-full bg-white shadow transition-all ${on ? 'left-[23px]' : 'left-[3px]'}`} />
+    </button>
   );
 }
 
@@ -81,26 +110,31 @@ export function ClubSignups({ entity }: { entity: Row<'entities'> }) {
     else { void qc.invalidateQueries({ queryKey: ['entities'] }); toast({ title: on ? 'Automatic approval is on' : 'Automatic approval is off', body: on ? 'Matching students are approved right away.' : 'You’ll check every student yourself.', tone: 'ok', silent: true }); }
   }
 
+  const sasAuto = useSignupAuto();
   return (
     <div className="space-y-4">
-      <Card>
+      {sasAuto.data ? (
+        <Card>
+          <h2 className="font-semibold text-[16px]">Students are approved automatically</h2>
+          <p className="text-[13.5px] text-muted mt-1">
+            When a student’s COR matches the SAS student list, SAS approves their account right away and adds them to your member list,
+            so you’re told there’s a new member to collect. Students who don’t match wait here for you or SAS.
+          </p>
+        </Card>
+      ) : <Card>
         <div className="flex items-start gap-4">
           <div className="min-w-0 flex-1">
             <h2 id="auto-label" className="font-semibold text-[16px]">Approve matching students automatically</h2>
             <p className="text-[13.5px] text-muted mt-1">
-              When a student’s COR matches the SAS student list and they’re in your member list this semester, their account is approved right away.
-              Turn this off to check every student yourself.
+              SAS turned off its automatic approval. When a student’s COR matches the SAS student list and they’re already in your member list,
+              their account is still approved right away. Turn this off to check every student yourself.
             </p>
           </div>
-          <button type="button" role="switch" aria-checked={entity.auto_approve} aria-labelledby="auto-label" disabled={saving}
-            onClick={() => setAuto(!entity.auto_approve)}
-            className={`relative shrink-0 w-[52px] h-[32px] rounded-full transition cursor-pointer disabled:opacity-60 ${entity.auto_approve ? 'bg-primary' : 'bg-muted/50'}`}>
-            <span className={`absolute top-[3px] size-[26px] rounded-full bg-white shadow transition-all ${entity.auto_approve ? 'left-[23px]' : 'left-[3px]'}`} />
-          </button>
+          <Toggle on={entity.auto_approve} onChange={setAuto} labelledBy="auto-label" disabled={saving} />
         </div>
         <p className="text-[13px] font-semibold mt-2">{entity.auto_approve ? 'On' : 'Off — you check every student'}</p>
         {err && <div className="mt-3"><Alert>{err}</Alert></div>}
-      </Card>
+      </Card>}
       {list.isLoading ? <Spinner /> : list.error ? <Alert>{errorText(list.error)}</Alert> : !list.data?.length ? (
         <Card><Empty icon={<UserCheck className="size-6" />} title="No students waiting">
           Students who pick {entity.short_name} when they sign up and don’t match automatically appear here.

@@ -290,6 +290,8 @@ export type Database = {
       set_auto_approve: { Args: { p_entity_id: number; p_on: boolean }; Returns: undefined };
       /** Migration 53: treasurer removes (or puts back) finished requests in their own list; returns how many changed. */
       hide_requests: { Args: { p_ids: number[]; p_hide: boolean }; Returns: number };
+      /** Migration 55: SAS turns automatic sign-up approval on/off; turning it on approves waiting matching students (returns how many). */
+      set_signup_auto_approve: { Args: { p_on: boolean }; Returns: number };
       signup_checks_for: { Args: { p_profile: string }; Returns: SignupChecks | null };
       /** Migration 48: ids of orgs/clubs that already have an approved treasurer (sign-up list hides them). */
       entities_with_treasurer: { Args: Record<string, never>; Returns: number[] };
@@ -346,6 +348,7 @@ export type ReportSettings = {
   id?: boolean; republic_line: string; school_name: string; campus_line: string; website: string | null; email: string | null;
   phone: string | null; coordinator_name: string | null; coordinator_title: string;
   ssg_governor_name?: string | null; ssg_auditor_name?: string | null; updated_by?: string | null; updated_at: string;
+  auto_approve_signups?: boolean;   // migration 55: SAS switch for automatic sign-up approval
 };
 export type ReportItem = { particular: string; unit: string; qty: number; unit_price: number; total: number; date: string };
 /** get_financial_report (migration 34): the SAS financial report form, computed from the ledger. */
@@ -376,7 +379,7 @@ export type CorStatus = 'checking' | 'matched' | 'not_matched' | 'unreadable';
 export interface CorRead { is_cor: boolean; full_name: string | null; student_no: string | null; school_year: string | null; semester: number | null }
 export interface SignupChecks {
   is_cor: boolean; id_matches: boolean; on_list: boolean; free: boolean; name_matches: boolean; current_term: boolean;
-  in_club: boolean; auto_on: boolean; list_name: string | null; student_id: number | null; school_year: string | null; semester: number | null;
+  in_club: boolean; auto_on: boolean; sas_auto?: boolean; list_name: string | null; student_id: number | null; school_year: string | null; semester: number | null;
 }
 export interface ClubSignup {
   id: string; full_name: string | null; email: string | null; student_no: string | null; course: string | null;

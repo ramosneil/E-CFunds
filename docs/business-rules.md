@@ -391,7 +391,7 @@ None. Both §10 questions were answered in session 3 and moved to §8.
 
 ## Student sign-up with club + COR (Neil, 2026-11-29; migration 52)
 - Every student picks **one club** (required) and uploads their **COR** (photo or PDF) when signing up. Treasurer
-  sign-up is unchanged (no club/COR).
+  sign-up: see migration 55 below (COR too, SAS approves).
 - Google Gemini only **reads** the COR (name, Student ID, school year, semester); E-CFunds decides.
 - **Approved automatically** when: the COR's Student ID = the typed one and is on SAS's student list (and has no other
   account), the COR name matches the list's name, the COR is for the current school year and semester, the student is
@@ -401,6 +401,18 @@ None. Both §10 questions were answered in session 3 and moved to §8.
   (anyone, as before) approves or rejects; rejecting needs a reason.
 - Who sees a COR: the student, SAS, and the treasurer of the club the student picked. A student never sees another
   student's name from the list.
+
+## Automatic approval by SAS (Neil, 2026-11-30; migration 55) — replaces the approval rule above
+- **Students**: approved automatically as soon as the COR matches SAS's student list (Student ID, name, current school
+  year and semester, ID not used by another account). They no longer need to be on the club's member list first: E-CFunds
+  adds them to the club they picked (1 club per semester; an unpaid row in another club is replaced, a paid one keeps
+  them there), and the club treasurer gets "New member to collect".
+- **SAS switch** (Approvals → Accounts, "Approve matching students automatically", default on). Turning it on also
+  approves students already waiting with a matching COR. Off → the old rule: approved only if already in the club's list
+  and that club's switch is on; otherwise the club treasurer or SAS approves by hand (the club treasurer's approval also
+  adds the student to the club).
+- **Treasurers** upload their COR too and get the same checks, but **SAS always approves treasurers by hand** (they
+  handle money). Only SAS sees a treasurer's COR.
 
 ## Treasurer Requests page: boxes, remove, hide (Neil, 2026-11-30; migration 53)
 - Two boxes: **Remittances** and **Resolution requests**, each with To liquidate / Waiting for SAS / Done.

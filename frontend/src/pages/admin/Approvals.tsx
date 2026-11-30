@@ -8,7 +8,7 @@ import { useCurrentYear, useEntities, useEntityReport, useRequests } from '../..
 import { supabase, errorText } from '../../lib/supabase';
 import { CATEGORIES, categoryLabel, date, kindLabel, peso } from '../../lib/format';
 import type { Enum, Row } from '../../lib/database.types';
-import { CorChecks, corStatusChip } from '../../components/signups';
+import { CorChecks, corStatusChip, Toggle, useSignupAuto } from '../../components/signups';
 import { Alert, Button, Card, Chip, Empty, EntityLogo, Field, Input, PageHeader, Select, Spinner, StatusChip } from '../../components/ui';
 import { IfApproved, Segmented } from '../../components/common';
 import { confirmAsk, promptAsk } from '../../lib/confirm';
@@ -348,11 +348,48 @@ function AccountQueue() {
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.3fr_1fr] items-start">
       <div className="space-y-4">
+        <AutoApproveCard />
         {pending.length ? pending.map((p) => <div key={p.id} data-focus={`user-${p.id}`}><AccountCard p={p} /></div>)
           : <Card><Empty icon={<UserCheck className="size-6" />} title="No accounts waiting">People who sign up appear here for approval.</Empty></Card>}
       </div>
       <AllAccounts others={others} name={name} />
     </div>
+  );
+}
+
+/** Migration 55: SAS's switch. On = students whose COR matches the student list are approved right away and added to
+ *  their club; treasurers still wait here (the COR is checked for them too). Turning it on approves those already waiting. */
+function AutoApproveCard() {
+  const qc = useQueryClient();
+  const auto = useSignupAuto();
+  const [saving, setSaving] = useState(false);
+  const [err, setErr] = useState('');
+  const on = auto.data ?? true;
+  async function set(v: boolean) {
+    setSaving(true); setErr('');
+    const { data, error } = await supabase.rpc('set_signup_auto_approve', { p_on: v });
+    setSaving(false);
+    if (error) { setErr(errorText(error)); return; }
+    void qc.invalidateQueries({ queryKey: ['report-settings'] });
+    void qc.invalidateQueries({ queryKey: ['profiles'] });
+    toast({ title: v ? 'Automatic approval is on' : 'Automatic approval is off', tone: 'ok', silent: true,
+      body: v ? (data ? `${data} waiting student${data > 1 ? 's were' : ' was'} approved now.` : 'Matching students are approved right away.') : 'You’ll check every student yourself.' });
+  }
+  return (
+    <Card>
+      <div className="flex items-start gap-4">
+        <div className="min-w-0 flex-1">
+          <h2 id="sas-auto-label" className="font-semibold text-[16px]">Approve matching students automatically</h2>
+          <p className="text-[13.5px] text-muted mt-1">
+            When a student’s COR matches the SAS student list (Student ID, name, this school year and semester), their account is approved
+            right away and they’re added to the club they picked. Treasurers are checked the same way but always wait for you.
+          </p>
+        </div>
+        <Toggle on={on} onChange={set} labelledBy="sas-auto-label" disabled={saving || auto.isLoading} />
+      </div>
+      <p className="text-[13px] font-semibold mt-2">{on ? 'On' : 'Off — you check every student'}</p>
+      {err && <div className="mt-3"><Alert>{err}</Alert></div>}
+    </Card>
   );
 }
 
@@ -434,7 +471,7 @@ function AllAccounts({ others, name }: { others: Row<'profiles'>[]; name: (id: n
   );
 }
 
-/** Migration 52: the club the student picked and the COR checks (read fresh, so a later club-list change shows). */
+/** Migrations 52/55: the COR checks (read fresh, so a later list change shows) and, for students, the club they picked. */
 function StudentSignup({ p }: { p: Row<'profiles'> }) {
   const entities = useEntities();
   const [err, setErr] = useState('');
@@ -455,10 +492,10 @@ function StudentSignup({ p }: { p: Row<'profiles'> }) {
   return (
     <div className="mt-3 rounded-[12px] border border-line p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-[14px]">Club: <b>{club?.name ?? '—'}</b>{club && !club.auto_approve ? <span className="text-muted"> · treasurer checks by hand</span> : null}</p>
+        {p.requested_role === 'student' ? <p className="text-[14px]">Club: <b>{club?.name ?? '—'}</b></p> : <p className="text-[14px] font-semibold">COR check</p>}
         {corStatusChip(p.cor_status)}
       </div>
-      <div className="mt-2"><CorChecks checks={checks.data ?? p.cor_result} read={p.cor_read} status={p.cor_status} compact /></div>
+      <div className="mt-2"><CorChecks checks={checks.data ?? p.cor_result} read={p.cor_read} status={p.cor_status} compact club={p.requested_role === 'student'} /></div>
       {err && <div className="mt-2"><Alert>{err}</Alert></div>}
       <Button variant="ghost" className="mt-3 h-11 px-4 text-[14px]" disabled={!p.cor_path} onClick={openCor}><FileText className="size-4" aria-hidden />View COR</Button>
     </div>
@@ -595,7 +632,7 @@ function AccountCard({ p }: { p: Row<'profiles'> }) {
           </div>
         )}
       </div>
-      {p.requested_role === 'student' && p.requested_club_id && <StudentSignup p={p} />}
+      {((p.requested_role === 'student' && p.requested_club_id) || (p.requested_role === 'treasurer' && p.cor_path)) && <StudentSignup p={p} />}
       <div className="mt-3"><Field label="Remarks" hint="Required when rejecting."><Input value={remarks} onChange={(e) => setRemarks(e.target.value)} /></Field></div>
       {studentBlocked && !match.isLoading && (
         <div className="mt-3 rounded-[14px] border border-line p-3 flex flex-wrap items-center gap-3">
