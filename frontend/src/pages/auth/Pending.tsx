@@ -67,12 +67,12 @@ export function Pending() {
   const club = entities.data?.find((e) => e.id === profile.requested_club_id);
   const student = asked === 'student';
   return (
-    <AuthLayout title={student ? 'Waiting for approval' : 'Waiting for SAS approval'} sub={<>Signed in as <b className="text-ink">{session?.user.email}</b></>}>
+    <AuthLayout title="Waiting for approval" sub={<>Signed in as <b className="text-ink">{session?.user.email}</b></>}>
       <div className="rounded-[20px] bg-warn-soft text-warn p-5 flex gap-3">
         <Clock className="size-6 shrink-0" aria-hidden />
         <p className="text-[14px]">{student
           ? `When your COR matches the SAS student list, your account is approved right away. Otherwise your club treasurer${club ? ` (${club.short_name})` : ''} or the Office of Student Affairs checks it. This page updates once you’re approved.`
-          : 'The Office of Student Affairs checks every treasurer before they can see any money. This page updates once you’re approved.'}</p>
+          : 'When your COR matches the SAS student list and your org or club has no treasurer yet, your account is approved right away. Otherwise the Office of Student Affairs checks it. This page updates once you’re approved.'}</p>
       </div>
       <CorStatusBox onChecked={refreshProfile} />
       <dl className="mt-5 rounded-[20px] border border-line divide-y divide-line text-[14px]">
@@ -117,7 +117,7 @@ function CorStatusBox({ onChecked }: { onChecked: () => void }) {
         <Button variant="soft" className="w-full mt-3" busy={busy} onClick={check}>Check my COR now</Button>
       </> : st === 'matched' ? (
         <p className="text-[13.5px] mt-1 flex gap-2"><CheckCircle2 className="size-5 text-ok shrink-0" aria-hidden />
-          {treasurer ? 'Everything matches. SAS approves every treasurer by hand, so they’ll approve you soon.'
+          {treasurer ? 'Everything matches. Automatic approval is off or your org or club already has a treasurer, so SAS will check your account soon.'
             : 'Everything matches. Automatic approval is off right now, so your club treasurer or SAS will approve you soon.'}</p>
       ) : <>
         <p className="text-[13.5px] mt-1">{st === 'unreadable'
@@ -204,8 +204,8 @@ function RequestForm({ initial, onDone, onCancel }: {
   const orgs = active.filter((e) => e.category === 'organization'), clubs = active.filter((e) => e.category === 'club');
   const allClubs = (entities.data ?? []).filter((e) => e.is_active && e.category === 'club');
   return (
-    <AuthLayout title={role === 'student' ? 'Tell us who you are' : 'Tell SAS who you are'}
-      sub={role === 'student' ? 'Your COR is checked against the SAS student list. If it matches, you’re approved right away.' : 'This goes to the Office of Student Affairs for approval.'}>
+    <AuthLayout title="Tell us who you are"
+      sub="Your COR is checked against the SAS student list. If it matches, you’re approved right away.">
       <form onSubmit={submit} className="space-y-5">
         <fieldset>
           <legend className="text-[13px] font-semibold text-muted mb-2">I am a…</legend>
@@ -277,7 +277,7 @@ function RequestForm({ initial, onDone, onCancel }: {
         {needsTerms && <TermsCheckbox checked={agree} onChange={setAgree} />}
         {err && <Alert>{err}</Alert>}
         <Button type="submit" busy={!!busy} disabled={needsTerms && !agree} className="w-full h-[54px]">
-          {busy === 'upload' ? 'Uploading your COR…' : busy === 'check' ? 'Checking your COR…' : role === 'student' ? 'Send' : 'Send to SAS'}
+          {busy === 'upload' ? 'Uploading your COR…' : busy === 'check' ? 'Checking your COR…' : 'Send'}
         </Button>
         {onCancel ? <Button type="button" variant="ghost" className="w-full" onClick={onCancel}>Cancel</Button>
           : <button type="button" onClick={signOut} className="block mx-auto text-primary font-semibold cursor-pointer">Sign out</button>}

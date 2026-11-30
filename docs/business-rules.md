@@ -411,8 +411,10 @@ None. Both §10 questions were answered in session 3 and moved to §8.
   approves students already waiting with a matching COR. Off → the old rule: approved only if already in the club's list
   and that club's switch is on; otherwise the club treasurer or SAS approves by hand (the club treasurer's approval also
   adds the student to the club).
-- **Treasurers** upload their COR too and get the same checks, but **SAS always approves treasurers by hand** (they
-  handle money). Only SAS sees a treasurer's COR.
+- **Treasurers** upload their COR too and get the same checks. Since migration 56 (Neil, same day) they are also
+  **approved automatically** when the COR matches and the org/club they asked for has **no treasurer yet** (one
+  treasurer per org/club); otherwise SAS decides. With the switch off, SAS approves every treasurer. Only SAS sees a
+  treasurer's COR. SAS is told about a treasurer sign-up only if it still waits after the COR check.
 
 ## Treasurer Requests page: boxes, remove, hide (Neil, 2026-11-30; migration 53)
 - Two boxes: **Remittances** and **Resolution requests**, each with To liquidate / Waiting for SAS / Done.

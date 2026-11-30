@@ -285,3 +285,12 @@ prevents two approvals racing past a limit.
   matching treasurer → pending; switch off → pending, switch on → approved 1 + in club; student refused the switch;
   ledger unchanged. No new advisor findings.
 
+## Treasurers approved automatically too (migration 56 `auto_approve_treasurers`, 2026-11-30)
+- `private.auto_approve_treasurer(profile)`: cor_ok + SAS switch on + the asked org/club active (row locked) and without
+  an approved treasurer → approved as treasurer of it (same fields as `review_account`). `cor_result` calls it for
+  treasurers and notifies SAS only when the sign-up still waits; `notify_account` now fires only for a treasurer request
+  without a COR (old style). `set_signup_auto_approve(true)` approves waiting matching students and treasurers.
+- Rehearsed (rolled back): matching treasurer → approved for Sci-Math, no SAS notice, decision notice sent; second one for
+  the same org → pending + SAS notice; wrong name → pending; switch off → pending, on → approved; one treasurer per org;
+  ledger unchanged.
+

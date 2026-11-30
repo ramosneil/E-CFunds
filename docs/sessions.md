@@ -415,4 +415,7 @@ Newest last. Each session adds one entry at the end: what was done, decisions, w
 - **2026-11-30 automatic approval** (Neil; migration 55): students whose COR matches the SAS student list are approved
   right away and added to their club; treasurers upload a COR too but SAS approves them; SAS switch on Approvals →
   Accounts (default on). Screens checked on sample data (light/dark, phone/desktop).
+- **2026-11-30 treasurers auto-approved** (Neil; migration 56): a treasurer whose COR matches the student list is
+  approved right away if their org/club has no treasurer yet; SAS switch renamed "Approve matching accounts
+  automatically".
 

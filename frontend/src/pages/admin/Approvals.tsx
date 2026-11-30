@@ -357,8 +357,8 @@ function AccountQueue() {
   );
 }
 
-/** Migration 55: SAS's switch. On = students whose COR matches the student list are approved right away and added to
- *  their club; treasurers still wait here (the COR is checked for them too). Turning it on approves those already waiting. */
+/** Migrations 55/56: SAS's switch. On = students and treasurers whose COR matches the student list are approved right
+ *  away (students join their club; a treasurer only if the org/club has none yet). Turning it on approves those waiting. */
 function AutoApproveCard() {
   const qc = useQueryClient();
   const auto = useSignupAuto();
@@ -373,21 +373,21 @@ function AutoApproveCard() {
     void qc.invalidateQueries({ queryKey: ['report-settings'] });
     void qc.invalidateQueries({ queryKey: ['profiles'] });
     toast({ title: v ? 'Automatic approval is on' : 'Automatic approval is off', tone: 'ok', silent: true,
-      body: v ? (data ? `${data} waiting student${data > 1 ? 's were' : ' was'} approved now.` : 'Matching students are approved right away.') : 'You’ll check every student yourself.' });
+      body: v ? (data ? `${data} waiting account${data > 1 ? 's were' : ' was'} approved now.` : 'Matching accounts are approved right away.') : 'You’ll check every account yourself.' });
   }
   return (
     <Card>
       <div className="flex items-start gap-4">
         <div className="min-w-0 flex-1">
-          <h2 id="sas-auto-label" className="font-semibold text-[16px]">Approve matching students automatically</h2>
+          <h2 id="sas-auto-label" className="font-semibold text-[16px]">Approve matching accounts automatically</h2>
           <p className="text-[13.5px] text-muted mt-1">
-            When a student’s COR matches the SAS student list (Student ID, name, this school year and semester), their account is approved
-            right away and they’re added to the club they picked. Treasurers are checked the same way but always wait for you.
+            When a sign-up’s COR matches the SAS student list (Student ID, name, this school year and semester), the account is approved
+            right away. Students are added to the club they picked. A treasurer is approved only if their org or club has no treasurer yet.
           </p>
         </div>
         <Toggle on={on} onChange={set} labelledBy="sas-auto-label" disabled={saving || auto.isLoading} />
       </div>
-      <p className="text-[13px] font-semibold mt-2">{on ? 'On' : 'Off — you check every student'}</p>
+      <p className="text-[13px] font-semibold mt-2">{on ? 'On' : 'Off — you check every account'}</p>
       {err && <div className="mt-3"><Alert>{err}</Alert></div>}
     </Card>
   );
