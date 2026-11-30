@@ -390,3 +390,7 @@ Newest last. Each session adds one entry at the end: what was done, decisions, w
 - **2026-11-30 treasurer Requests boxes** (Neil): separate Remittances and Resolution requests boxes; Remove one / Remove all
   (finished only, own list only — migration 53, nothing deleted), Show removed → Put back, Hide/Show folds a box. Rehearsed;
   preview screenshots 375 + 1366, light + dark, no overflow; buttons tested in the preview.
+- **2026-11-30 SAS Recent transactions boxes + side by side** (Neil): shared `components/RequestBoxes.tsx` for the
+  treasurer Requests page and SAS Approvals → Recent transactions (below the queue); boxes side by side from 1024px.
+  Migration 54 (`admin_hidden_at`, SAS branch in `hide_requests`), rehearsed. Preview: 375 + 1366, light + dark, no
+  overflow; SAS Remove / Remove all / Show more / Put back tested.

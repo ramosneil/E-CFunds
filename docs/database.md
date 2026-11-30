@@ -264,3 +264,9 @@ prevents two approvals racing past a limit.
   hides or shows back FINISHED requests (not pending; an approved resolution only after its liquidation is approved);
   returns how many changed. View only: SAS Approvals, reports, Insights and the ledger ignore it. Rehearsed (rolled
   back): hide/again/show, open + other org's request refused, hide-all = own finished only, ledger unchanged, student refused.
+
+## SAS hides decided requests (migration 54 `sas_hide_requests`, 2026-11-30)
+- `fund_requests.admin_hidden_at` (shared by all SAS accounts). `hide_requests` now: SAS → `admin_hidden_at` on any
+  decided request; treasurer → `treasurer_hidden_at` as in migration 53; anyone else refused. The two marks are
+  independent. Rehearsed (rolled back): SAS hid all 30 decided, pending refused, treasurer marks untouched (and the
+  reverse), ledger unchanged, student refused.

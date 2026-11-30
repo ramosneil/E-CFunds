@@ -10,12 +10,14 @@ import { CATEGORIES, categoryLabel, date, kindLabel, peso } from '../../lib/form
 import type { Enum, Row } from '../../lib/database.types';
 import { CorChecks, corStatusChip } from '../../components/signups';
 import { Alert, Button, Card, Chip, Empty, EntityLogo, Field, Input, PageHeader, Select, Spinner, StatusChip } from '../../components/ui';
-import { IfApproved, RequestRow, Segmented } from '../../components/common';
+import { IfApproved, Segmented } from '../../components/common';
 import { confirmAsk, promptAsk } from '../../lib/confirm';
 import { useAuth } from '../../lib/auth';
 import { useBudgets } from '../../components/budgets';
 import { ExpenseItemList } from '../../components/ItemRows';
 import { AddStudentSheet } from './Students';
+import { RequestBoxes } from '../../components/RequestBoxes';
+import { toast } from '../../lib/toast';
 
 export function Approvals() {
   const [params] = useSearchParams();   // the Dashboard's "accounts to approve" link opens ?tab=accounts
@@ -49,22 +51,22 @@ function RequestQueue() {
   const liquidations = useLiquidations();   // every hook before the early return (React error #310)
   const byId = new Map(entities.data?.map((e) => [e.id, e]));
   if (pending.isLoading) return <Spinner />;
-  const done = (recent.data ?? []).filter((r) => r.status !== 'pending').slice(0, 10);
+  const done = (recent.data ?? []).filter((r) => r.status !== 'pending');
   const liqs = liquidations.data ?? [];
   return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.5fr_1fr] items-start">
-      <div className="space-y-4">
+    <div className="space-y-8">
+      <div className="space-y-4 max-w-[860px]">
         {liqs.map((r) => <div key={'l' + r.id} data-focus={`req-${r.id}`}><LiquidationCard r={r} entity={byId.get(r.entity_id)} /></div>)}
         {pending.data?.length ? pending.data.map((r) => {
           const rep = report.data?.find((x) => x.entity_id === r.entity_id);
           return <div key={r.id} data-focus={`req-${r.id}`}><ApprovalCard r={r} entity={byId.get(r.entity_id)} cash={rep?.cash_on_hand ?? 0} saved={rep?.saved_with_sas ?? 0} /></div>;
         }) : !liqs.length && <Card><Empty icon={<Inbox className="size-6" />} title="Nothing to approve">Remittances, resolution requests and liquidations from treasurers show up here.</Empty></Card>}
       </div>
-      <Card>
-        <h2 className="font-display text-[17px] font-bold mb-1">Recent transactions</h2>
-        {done.length ? <div className="divide-y divide-line">{done.map((r) => <div key={r.id} data-focus={`req-${r.id}`}><RequestRow r={r} entityName={byId.get(r.entity_id)?.short_name} /></div>)}</div>
-          : <p className="text-muted text-[14px] py-4">No transactions yet.</p>}
-      </Card>
+      <section aria-labelledby="recent-title">
+        <h2 id="recent-title" className="font-display text-[20px] font-bold mb-3">Recent transactions</h2>
+        {done.length ? <RecentBoxes list={done} entityName={(r) => byId.get(r.entity_id)?.short_name} />
+          : <Card><p className="text-muted text-[14px] py-2">No transactions yet.</p></Card>}
+      </section>
     </div>
   );
 }
@@ -461,6 +463,22 @@ function StudentSignup({ p }: { p: Row<'profiles'> }) {
       <Button variant="ghost" className="mt-3 h-11 px-4 text-[14px]" disabled={!p.cor_path} onClick={openCor}><FileText className="size-4" aria-hidden />View COR</Button>
     </div>
   );
+}
+
+/** SAS: remove decided requests from Recent transactions (migration 54; the treasurer's list and the ledger are unchanged). */
+function RecentBoxes({ list, entityName }: { list: Row<'fund_requests'>[]; entityName: (r: Row<'fund_requests'>) => string | undefined }) {
+  const qc = useQueryClient();
+  const [err, setErr] = useState('');
+  async function hide(ids: number[], on: boolean) {
+    if (!ids.length) return;
+    const { error } = await supabase.rpc('hide_requests', { p_ids: ids, p_hide: on });
+    if (error) { setErr(errorText(error)); return; }
+    setErr('');
+    toast({ title: on ? (ids.length > 1 ? `${ids.length} removed from Recent transactions` : 'Removed from Recent transactions') : 'Back in Recent transactions',
+      body: on ? 'The treasurers, reports and the ledger still have them. Use “Show removed” to bring them back.' : undefined, tone: 'ok', silent: true });
+    void qc.invalidateQueries({ queryKey: ['requests'] });
+  }
+  return <>{err && <div className="mb-3"><Alert>{err}</Alert></div>}<RequestBoxes list={list} a={{ hide }} admin entityName={entityName} /></>;
 }
 
 function AccountCard({ p }: { p: Row<'profiles'> }) {

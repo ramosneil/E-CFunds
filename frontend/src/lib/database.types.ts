@@ -102,6 +102,7 @@ export type Database = {
           liquidated_at: string | null; liquidated_by: string | null;
           activity_title: string | null;   // migration 44: liquidation activity name
           treasurer_hidden_at: string | null;   // migration 53: removed from the treasurer's own Requests list
+          admin_hidden_at: string | null;   // migration 54: removed from SAS Approvals → Recent transactions
         };
         Insert: never; Update: never; Relationships: [];
       };

@@ -407,3 +407,7 @@ None. Both §10 questions were answered in session 3 and moved to §8.
 - **Remove** (one) and **Remove all** (the box's Done list) take finished requests off the treasurer's own list only;
   nothing is deleted (SAS, Financial Report, Insights and the ledger keep them). **Show removed** → **Put back**.
 - **Hide / Show** folds a box (remembered on that device).
+- SAS Approvals → **Recent transactions** uses the same two boxes (Remittances | Resolution requests): Remove one /
+  Remove all / Show removed → Put back / Hide; 10 per box with "Show more". SAS's removals don't touch the treasurer's
+  list (migration 54). On computers the two boxes sit side by side (Remittances left, Resolution requests right);
+  on phones they stack.
